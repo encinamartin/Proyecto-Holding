@@ -1,0 +1,209 @@
+/* Organiza la sección en una columna vertical con separación pareja entre bloques. */
+.panel-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Da forma de tarjeta teal con borde superior destacado y sombra suave a cada bloque. */
+.card-bloque {
+  background: #ffffff;
+  border: 1px solid #99f6e4;
+  border-top: 3px solid #0f766e;
+  border-radius: 6px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.06);
+}
+
+/* Estiliza el título principal de cada tarjeta en tono teal oscuro. */
+.card-bloque h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #115e59;
+}
+
+/* Resalta el nombre o detalle del asesor mostrado en los subtítulos. */
+.subtitulo-asesor {
+  font-weight: 600;
+  color: #0d9488;
+}
+
+/* Distribuye los campos del formulario principal en columnas adaptables. */
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+/* Acomoda los controles de asignación en un recuadro teal claro alineado abajo. */
+.grid-asignacion {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+  padding: 0.75rem;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 6px;
+}
+
+/* Apila la etiqueta y el campo de entrada con una pequeña separación vertical. */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Define la tipografía y el color de las etiquetas de cada campo. */
+.campo label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #134e4a;
+}
+
+/* Estiliza los campos de texto y selectores con borde gris suave y fondo blanco. */
+.campo input,
+.campo select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background: #ffffff;
+}
+
+/* Resalta el campo activo usando el color primario del holding y un halo suave. */
+.campo input:focus,
+.campo select:focus {
+  outline: none;
+  border-color: var(--holding-primary, #144EEE);
+  box-shadow: 0 0 0 2px rgba(20, 78, 238, 0.14);
+}
+
+/* Da estilo base y transición suave a los botones de asignación y de acciones. */
+.accion-alineada button,
+.barra-acciones button {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #5eead4;
+  border-radius: 4px;
+  background: #f0fdfa;
+  color: #115e59;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Acomoda los botones principales en fila y permite que bajen de línea en pantallas chicas. */
+.barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Destaca el primer botón de la barra con el color primario del holding y texto blanco. */
+.barra-acciones button:first-child {
+  background: var(--holding-primary, #144EEE);
+  border-color: var(--holding-primary, #144EEE);
+  color: #ffffff;
+}
+
+/* Oscurece el botón principal al pasar el cursor si está habilitado. */
+.barra-acciones button:first-child:hover:not(:disabled) {
+  background: var(--holding-primary-hover, #0f3ec4);
+}
+
+/* Resalta los botones secundarios al pasar el cursor si están habilitados. */
+.barra-acciones button:hover:not(:disabled),
+.accion-alineada button:hover:not(:disabled) {
+  background: #ccfbf1;
+}
+
+/* Atenúa los botones deshabilitados y muestra cursor bloqueado. */
+.barra-acciones button:disabled,
+.accion-alineada button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Define el aspecto general de los mensajes de aviso debajo del bloque. */
+.alerta {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+/* Colorea los mensajes de error en tonos rojizos suaves. */
+.alerta.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Colorea los mensajes de éxito en tonos verdes suaves. */
+.alerta.exito {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+/* Separa la tabla secundaria de asignaciones respecto al bloque superior. */
+.sub-tabla {
+  margin-top: 1rem;
+}
+
+/* Permite desplazamiento horizontal en tablas estrechas y enmarca el contenedor. */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid #ccfbf1;
+  border-radius: 4px;
+}
+
+/* Hace que la tabla ocupe todo el ancho y colapse bordes de celdas. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+/* Aplica relleno, alineación y línea inferior a encabezados y celdas. */
+th,
+td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+/* Estiliza la fila de encabezados con fondo teal claro y borde inferior marcado. */
+th {
+  background: #f0fdfa;
+  font-weight: 700;
+  color: #115e59;
+  border-bottom: 2px solid #5eead4;
+}
+
+/* Indica que las filas del cuerpo de la tabla se pueden clickear. */
+tbody tr {
+  cursor: pointer;
+}
+
+/* Resalta la fila sobre la que pasa el cursor. */
+tbody tr:hover {
+  background: #f5fffd;
+}
+
+/* Marca visualmente la fila seleccionada actualmente en la tabla. */
+tbody tr.fila-seleccionada {
+  background: #99f6e4;
+  font-weight: 600;
+}
+
+/* Centra y atenúa el texto cuando la tabla no tiene registros para mostrar. */
+.estado-vacio {
+  text-align: center;
+  color: #64748b;
+  padding: 1.25rem;
+  cursor: default;
+}

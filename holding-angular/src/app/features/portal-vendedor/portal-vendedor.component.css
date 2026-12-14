@@ -1,0 +1,166 @@
+/* Organiza el portal en una columna vertical con separación pareja entre bloques. */
+.portal-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Da forma de tarjeta con borde índigo y sombra suave a cada bloque del portal. */
+.card-bloque {
+  background: #ffffff;
+  border: 1px solid #c7d2fe;
+  border-top: 3px solid #4338ca;
+  border-radius: 6px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(67, 56, 202, 0.06);
+}
+
+/* Destaca en ámbar el borde superior de las tarjetas consecutivas. */
+.card-bloque + .card-bloque {
+  border-top-color: #d97706;
+}
+
+/* Alinea el título del bloque y el botón de refrescar en una fila adaptable. */
+.encabezado-bloque {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Define la tipografía y el color índigo oscuro de los títulos principales de bloque. */
+.encabezado-bloque h2,
+.card-bloque > h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #312e81;
+}
+
+/* Quita el margen inferior extra cuando el título está dentro del encabezado flexible. */
+.encabezado-bloque h2 {
+  margin-bottom: 0;
+}
+
+/* Aplica color ámbar oscuro al título de la segunda tarjeta en adelante. */
+.card-bloque + .card-bloque > h2 {
+  color: #92400e;
+}
+
+/* Estiliza el botón de refrescar con el color primario del holding y texto blanco. */
+.btn-refrescar {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--holding-primary, #144EEE);
+  border-radius: 4px;
+  background: var(--holding-primary, #144EEE);
+  color: #ffffff;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Atenúa el botón de refrescar mientras está deshabilitado o cargando. */
+.btn-refrescar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Distribuye las tarjetas de datos en columnas adaptables según el ancho disponible. */
+.ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+/* Da aspecto de recuadro informativo con borde lateral azul a cada ítem de la ficha. */
+.ficha-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.7rem 0.8rem;
+  background: #f8faff;
+  border: 1px solid #dbeafe;
+  border-left: 3px solid #144eee;
+  border-radius: 4px;
+}
+
+/* Resalta en tono ámbar suave los ítems en posiciones múltiplo de 4 o 5 de la ficha. */
+.ficha-item:nth-child(4n),
+.ficha-item:nth-child(5n) {
+  background: #fffdf7;
+  border-color: #fde68a;
+  border-left-color: #d97706;
+}
+
+/* Estiliza la etiqueta superior de cada ítem de la ficha en tono índigo. */
+.ficha-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4338ca;
+}
+
+/* Colorea en ámbar oscuro la etiqueta de los ítems destacados de la ficha. */
+.ficha-item:nth-child(4n) .ficha-label,
+.ficha-item:nth-child(5n) .ficha-label {
+  color: #b45309;
+}
+
+/* Define el tamaño y color del valor mostrado en cada ítem de la ficha. */
+.ficha-valor {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #0f172a;
+}
+
+/* Estiliza los mensajes de error en tonos rojizos suaves. */
+.alerta-error {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Permite desplazamiento horizontal en tablas estrechas y enmarca el contenedor. */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+/* Hace que la tabla ocupe todo el ancho y colapse bordes de celdas. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+/* Aplica relleno, alineación y línea inferior a encabezados y celdas. */
+th,
+td {
+  padding: 0.58rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+/* Estiliza la fila de encabezados con fondo índigo claro y borde inferior marcado. */
+th {
+  background: #eef2ff;
+  font-weight: 700;
+  color: #312e81;
+  border-bottom: 2px solid #c7d2fe;
+}
+
+/* Resalta suavemente en tono ámbar claro la fila sobre la que pasa el cursor. */
+tbody tr:hover {
+  background: #fffbeb;
+}
+
+/* Centra y atenúa el texto cuando la tabla no tiene registros para mostrar. */
+.estado-vacio {
+  text-align: center;
+  color: #64748b;
+  padding: 1.25rem;
+}

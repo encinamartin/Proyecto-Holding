@@ -1,0 +1,16 @@
+/* Declara las variables de color globales del holding para reutilizar en toda la aplicación. */
+:root {
+  --holding-primary: #144EEE;
+  --holding-primary-hover: #0f3ec4;
+  --holding-bg-azul: #e6eeff;
+}
+
+/* Configura el lienzo base del documento con fondo azul suave y tipografía del sistema. */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--holding-bg-azul);
+  color: #0f172a;
+  font-family: system-ui, -apple-system, sans-serif;
+}

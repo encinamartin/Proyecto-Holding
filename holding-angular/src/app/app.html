@@ -1,0 +1,37 @@
+<!-- Contenedor principal del layout de la aplicación. -->
+<div class="app-shell">
+  <!-- Muestra el encabezado y la navegación únicamente cuando existe una sesión activa. -->
+  @if (usuarioActual(); as usuario) {
+    <!-- Barra superior con el título del panel, datos del usuario autenticado y cierre de sesión. -->
+    <header class="topbar">
+      <div class="topbar-titulo">
+        <span class="sistema-nombre">{{ tituloPanel() }}</span>
+        <span class="sesion-info">
+          {{ usuario.rol }}: {{ usuario.nombre }} ({{ usuario.username }})
+        </span>
+      </div>
+
+      <button type="button" class="btn-cerrar-sesion" (click)="cerrarSesion()">
+        Cerrar Sesión
+      </button>
+    </header>
+
+    <!-- Barra de navegación por pestañas según las secciones disponibles para el rol actual. -->
+    <nav class="barra-pestanas" aria-label="Secciones del Holding">
+      @for (pestana of pestanas(); track pestana.ruta) {
+        <a
+          [routerLink]="pestana.ruta"
+          routerLinkActive="pestana-activa"
+          class="pestana"
+        >
+          {{ pestana.etiqueta }}
+        </a>
+      }
+    </nav>
+  }
+
+  <!-- Área principal donde se cargan las vistas correspondientes a cada ruta. -->
+  <main class="contenido-principal">
+    <router-outlet />
+  </main>
+</div>

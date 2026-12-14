@@ -1,0 +1,13 @@
+// Configuración de TypeScript para compilar las pruebas unitarias (*.spec.ts) y definiciones de tipos (*.d.ts).
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "rootDir": "./src",
+    "types": []
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.spec.ts"
+  ]
+}

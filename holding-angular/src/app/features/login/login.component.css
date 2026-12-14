@@ -1,0 +1,129 @@
+/* Ocupa toda la pantalla y centra el formulario de acceso sobre el fondo con portada. */
+.login-wrapper {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background:
+    linear-gradient(rgba(20, 78, 238, 0.26), rgba(15, 41, 74, 0.44)),
+    url('/portada5.webp') center / cover no-repeat;
+}
+
+/* Da forma de tarjeta blanca centrada con borde suave y sombra pronunciada al cuadro de login. */
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #c7d7f9;
+  border-radius: 6px;
+  padding: 1.5rem;
+  box-shadow: 0 12px 28px rgba(15, 41, 74, 0.24);
+}
+
+/* Separa y centra el encabezado superior del formulario de ingreso. */
+.login-header {
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.85rem;
+  text-align: center;
+}
+
+/* Estiliza el rótulo superior del holding con el color primario y letras destacadas. */
+.login-subtitulo {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--holding-primary, #144EEE);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Define el título principal de la tarjeta de inicio de sesión. */
+.login-header h1 {
+  margin: 0.35rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Organiza los campos del formulario en columna con separación uniforme. */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* Apila la etiqueta y el campo de entrada con una pequeña separación vertical. */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Define la tipografía y el color de las etiquetas de usuario y contraseña. */
+.campo label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Estiliza los campos de entrada con borde gris suave, esquinas redondeadas y fondo blanco. */
+.campo input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.925rem;
+  background: #ffffff;
+}
+
+/* Resalta el campo activo usando el color primario del holding. */
+.campo input:focus {
+  outline: none;
+  border-color: var(--holding-primary, #144EEE);
+}
+
+/* Estiliza el botón principal de ingreso con el color primario y texto blanco. */
+.btn-ingresar {
+  margin-top: 0.35rem;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--holding-primary, #144EEE);
+  color: #ffffff;
+  font-size: 0.925rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* Oscurece el botón de ingreso al pasar el cursor si está habilitado. */
+.btn-ingresar:hover:not(:disabled) {
+  background: var(--holding-primary-hover, #0f3ec4);
+}
+
+/* Atenúa el botón de ingreso cuando está deshabilitado o enviando credenciales. */
+.btn-ingresar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Define el espacio y los bordes de los mensajes de aviso debajo del formulario. */
+.alerta {
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+/* Colorea los mensajes de error de autenticación en tonos rojizos suaves. */
+.alerta.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}

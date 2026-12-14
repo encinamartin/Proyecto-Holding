@@ -1,0 +1,262 @@
+/* Define el contenedor general a pantalla completa en columna con el fondo base del holding. */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--holding-bg-azul);
+  color: #0f172a;
+}
+
+/* Estiliza la barra superior principal con el color del holding y distribución flexible. */
+.topbar {
+  background-color: var(--holding-primary);
+  color: #ffffff;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--holding-primary-hover);
+}
+
+/* Alinea el nombre del sistema y la información de sesión en la barra superior. */
+.topbar-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+/* Destaca el nombre del sistema en el encabezado. */
+.sistema-nombre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Da aspecto de etiqueta translúcida a los datos de la sesión activa. */
+.sesion-info {
+  font-size: 0.85rem;
+  color: #eef3ff;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.2rem 0.65rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* Adapta la etiqueta de sesión a tonos ámbar cuando se está en el portal de vendedor. */
+.app-shell[data-portal='vendedor'] .sesion-info {
+  background-color: rgba(245, 158, 11, 0.22);
+  border-color: rgba(253, 230, 138, 0.65);
+  color: #fffbeb;
+}
+
+/* Adapta la etiqueta de sesión a tonos esmeralda cuando se está en el portal de asesor. */
+.app-shell[data-portal='asesor'] .sesion-info {
+  background-color: rgba(16, 185, 129, 0.24);
+  border-color: rgba(167, 243, 208, 0.65);
+  color: #ecfdf5;
+}
+
+/* Estiliza el botón para cerrar sesión con borde blanco semitransparente. */
+.btn-cerrar-sesion {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 4px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Resalta el botón de cerrar sesión al pasar el cursor. */
+.btn-cerrar-sesion:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: #ffffff;
+}
+
+/* Crea la barra horizontal de navegación por pestañas con scroll si hay muchas opciones. */
+.barra-pestanas {
+  background-color: #ffffff;
+  border-bottom: 1px solid #c7d7f9;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+}
+
+/* Define el estilo base y la transición de cada pestaña de navegación. */
+.pestana {
+  display: inline-block;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Resalta la pestaña sobre la que pasa el cursor. */
+.pestana:hover {
+  color: var(--holding-primary);
+  background-color: #f3f7ff;
+}
+
+/* Marca la pestaña activa con el color primario del holding y subrayado inferior. */
+.pestana-activa {
+  color: var(--holding-primary);
+  border-bottom-color: var(--holding-primary);
+}
+
+/* Colorea en índigo la pestaña activa cuando se navega en el portal de vendedor. */
+.app-shell[data-portal='vendedor'] .pestana-activa {
+  color: #4338ca;
+  border-bottom-color: #4338ca;
+}
+
+/* Colorea en teal la pestaña activa cuando se navega en el portal de asesor. */
+.app-shell[data-portal='asesor'] .pestana-activa {
+  color: #0f766e;
+  border-bottom-color: #0f766e;
+}
+
+/* Expande el área principal donde se renderizan las vistas hijas con relleno interior. */
+.contenido-principal {
+  flex: 1;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background-color: transparent;
+}
+
+/* Organiza los contenedores de portal en columna con separación uniforme. */
+.portal-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Da forma de tarjeta blanca con borde suave a los bloques generales. */
+.card-bloque {
+  background: #ffffff;
+  border: 1px solid #c7d7f9;
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+/* Alinea el título del bloque y acciones secundarias en fila. */
+.encabezado-bloque {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Estiliza el título de cada bloque. */
+.encabezado-bloque h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+/* Estiliza el botón de refrescar con el color primario del holding. */
+.btn-refrescar {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--holding-primary, #144EEE);
+  border-radius: 4px;
+  background: var(--holding-primary, #144EEE);
+  color: #ffffff;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Atenúa el botón de refrescar cuando está deshabilitado. */
+.btn-refrescar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Distribuye los campos de ficha en una grilla adaptable. */
+.ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+/* Da aspecto de recuadro suave a cada ítem de la ficha. */
+.ficha-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+/* Define la etiqueta secundaria de cada ítem de la ficha. */
+.ficha-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Define el valor principal de cada ítem de la ficha. */
+.ficha-valor {
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+/* Estiliza los mensajes de error en tonos rojizos suaves. */
+.alerta-error {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Habilita desplazamiento horizontal y enmarca las tablas. */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+}
+
+/* Hace que la tabla ocupe todo el ancho y colapse bordes de celdas. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+/* Aplica relleno, alineación y línea inferior a encabezados y celdas. */
+th,
+td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+/* Estiliza la fila de encabezados de tabla. */
+th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* Centra y atenúa el texto cuando no hay filas para mostrar. */
+.estado-vacio {
+  text-align: center;
+  color: #64748b;
+  padding: 1.25rem;
+}
