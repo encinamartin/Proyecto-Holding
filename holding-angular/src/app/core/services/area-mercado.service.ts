@@ -3,15 +3,16 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AreaMercado } from '../models/area-mercado.model';
+import { API_CONFIG } from '../utils/api.config';
 
 // Hace que este servicio esté disponible en toda la aplicación para quien lo necesite.
 @Injectable({
   providedIn: 'root'
 })
 export class AreaMercadoService {
-  // Prepara el cliente para hablar con el servidor y guarda la dirección donde viven las áreas de mercado.
+  // Prepara el cliente para hablar con el servidor y arma la ruta de áreas desde la configuración central.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/areas';
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/areas`;
 
   // Pide al servidor la lista completa de áreas de mercado guardadas.
   listarTodas(): Observable<AreaMercado[]> {

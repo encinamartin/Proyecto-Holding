@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Vendedor, VendedorRequest } from '../models/vendedor.model';
+import { API_CONFIG } from '../utils/api.config';
 
 // Hace que este servicio esté disponible en toda la aplicación para quien lo necesite.
 @Injectable({
@@ -11,7 +12,7 @@ import { Vendedor, VendedorRequest } from '../models/vendedor.model';
 export class VendedorService {
   // Prepara el cliente para hablar con el servidor y guarda la dirección donde viven los vendedores.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/vendedores';
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/vendedores`;
 
   // Pide al servidor la lista completa de vendedores registrados.
   listarTodos(): Observable<Vendedor[]> {

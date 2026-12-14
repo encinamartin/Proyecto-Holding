@@ -11,7 +11,7 @@ import { Pais } from '../models/pais.model';
 export class PaisService {
   // Prepara el cliente para hablar con el servidor y guarda la dirección donde viven los países.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/paises';
+  private readonly apiUrl = '/api/paises';
 
   // Pide al servidor la lista completa de países registrados.
   listarTodos(): Observable<Pais[]> {

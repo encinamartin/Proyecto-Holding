@@ -8,6 +8,7 @@ import {
   AsignacionAsesor,
   AsignacionRequest
 } from '../models/asesor.model';
+import { API_CONFIG } from '../utils/api.config';
 
 // Hace que este servicio esté disponible en toda la aplicación para quien lo necesite.
 @Injectable({
@@ -16,7 +17,7 @@ import {
 export class AsesorService {
   // Prepara el cliente para hablar con el servidor y guarda la dirección donde viven los asesores.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/asesores';
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/asesores`;
 
   // Pide al servidor la lista completa de asesores registrados.
   listarTodos(): Observable<Asesor[]> {

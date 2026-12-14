@@ -4,6 +4,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Empresa, EmpresaRequest } from '../models/empresa.model';
 
+const API_BASE_URL = '/api';
+
 // Hace que este servicio esté disponible en toda la aplicación para quien lo necesite.
 @Injectable({
   providedIn: 'root'
@@ -11,7 +13,7 @@ import { Empresa, EmpresaRequest } from '../models/empresa.model';
 export class EmpresaService {
   // Prepara el cliente para hablar con el servidor y guarda la dirección donde viven las empresas.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/empresas';
+  private readonly apiUrl = `${API_BASE_URL}/empresas`;
 
   // Pide al servidor la lista completa de empresas registradas.
   listarTodas(): Observable<Empresa[]> {

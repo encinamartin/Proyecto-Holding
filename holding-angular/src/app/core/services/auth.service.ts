@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse } from '../models/auth.model';
+import { API_CONFIG } from '../utils/api.config';
 
 // Hace que el servicio de sesión esté disponible en toda la aplicación.
 @Injectable({
@@ -11,7 +12,7 @@ import { LoginRequest, LoginResponse } from '../models/auth.model';
 export class AuthService {
   // Prepara el cliente HTTP, la ruta de autenticación y la clave usada para recordar la sesión.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/auth`;
   private readonly storageKey = 'holding_usuario_sesion';
 
   // Guarda en memoria reactiva los datos del usuario que tiene sesión iniciada.
