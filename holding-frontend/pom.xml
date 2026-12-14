@@ -8,10 +8,10 @@
     <artifactId>holding-frontend</artifactId>
     <version>1.0.0</version>
 
-    <!-- Configura Java 21 y codificación UTF-8 para las fuentes del proyecto. -->
+    <!-- Configura Java 25 y codificación UTF-8 para las fuentes del proyecto. -->
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -23,7 +23,7 @@
         </dependency>
     </dependencies>
 
-    <!-- Configura el plugin de compilación de Maven para Java 21. -->
+    <!-- Configura el plugin de compilación de Maven para Java 25. -->
     <build>
         <plugins>
             <plugin>
@@ -31,7 +31,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>21</release>
+                    <release>25</release>
                 </configuration>
             </plugin>
         </plugins>
