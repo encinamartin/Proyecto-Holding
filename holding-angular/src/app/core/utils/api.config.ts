@@ -1,6 +1,6 @@
 export const NODES_CONFIG = {
   // PC donde corre el Backend (API REST / Spring Boot)
-  backendIp: '192.168.0.3',
+  backendIp: '192.168.1.209',
   backendPort: 8080,
 
   // PC donde corre el Frontend Angular (ej. PC1)
@@ -10,7 +10,7 @@ export const NODES_CONFIG = {
 
   // PC donde corre el Frontend de Java (ej. otra PC distinta a PC1)
   // Cambiá esta IP por la de la máquina donde el profesor levante el front Java
-  javaFrontIp: '192.168.0.18',
+  javaFrontIp: '192.168.1.191',
   javaFrontPort: 8081,
 } as const;
 
