@@ -6,19 +6,15 @@ import com.holding.holding_backend.model.Vendedor;
 import com.holding.holding_backend.repository.EmpresaRepository;
 import com.holding.holding_backend.repository.UsuarioRepository;
 import com.holding.holding_backend.repository.VendedorRepository;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-/**
- * Servicio que gestiona las reglas de negocio de los Vendedores del Holding,
- * su afiliación a una única empresa y la integridad de la pirámide de captaciones.
- */
+// Gestiona vendedores, su empresa asignada y las reglas de la pirámide de captación.
 @Service
 public class VendedorService {
 
-    // --- BLOQUE 1: INYECCIÓN DE DEPENDENCIAS ---
+    // Inyecta los repositorios de vendedores, usuarios y empresas mediante constructor.
     private final VendedorRepository vendedorRepository;
     private final UsuarioRepository usuarioRepository;
     private final EmpresaRepository empresaRepository;
@@ -31,38 +27,21 @@ public class VendedorService {
         this.empresaRepository = empresaRepository;
     }
 
-    // --- BLOQUE 2: CONSULTAS DE LISTADO, EMPRESA Y PIRÁMIDE ---
-    /**
-     * Lista todos los vendedores registrados en el Holding.
-     */
+    // Consulta vendedores por listado general, ID o subordinados directos de un reclutador.
     public List<Vendedor> listarTodos() {
         return vendedorRepository.findAll();
     }
 
-    /**
-     * Busca un vendedor específico por su ID de usuario.
-     */
     public Vendedor buscarPorId(Long idVendedor) {
         return vendedorRepository.findById(idVendedor)
                 .orElseThrow(() -> new RuntimeException("No se encontró el vendedor con ID: " + idVendedor));
     }
 
-    /**
-     * Obtiene todos los vendedores captados directamente por un reclutador dado.
-     * Utilizado en la vista del perfil Vendedor para ver su equipo subordinado.
-     *
-     * @param idReclutador ID del vendedor líder.
-     * @return Lista de vendedores bajo su cargo.
-     */
     public List<Vendedor> listarCaptadosPor(Long idReclutador) {
         return vendedorRepository.findByReclutador_IdUsuario(idReclutador);
     }
 
-    // --- BLOQUE 3: ALTA Y ACTUALIZACIÓN CON VALIDACIÓN JERÁRQUICA ---
-    /**
-     * Registra un nuevo vendedor validando unicidad de credenciales, empresa asignada
-     * y consistencia en la relación recursiva de captación.
-     */
+    // Crea un vendedor validando unicidad, empresa y coherencia del reclutador.
     @Transactional
     public Vendedor crear(VendedorRequest request) {
         if (usuarioRepository.existsByUsername(request.getUsername().trim())) {
@@ -91,9 +70,7 @@ public class VendedorService {
         return vendedorRepository.save(vendedor);
     }
 
-    /**
-     * Actualiza los datos personales, empresa o posición en la pirámide de un vendedor.
-     */
+    // Actualiza un vendedor evitando conflictos de empresa con subordinados y validando su red.
     @Transactional
     public Vendedor actualizar(Long idVendedor, VendedorRequest request) {
         Vendedor existente = buscarPorId(idVendedor);
@@ -110,7 +87,6 @@ public class VendedorService {
         Empresa empresa = empresaRepository.findById(request.getIdEmpresa())
                 .orElseThrow(() -> new IllegalArgumentException("La empresa seleccionada no existe."));
 
-        // Evita dejar subordinados en otra empresa si se cambia la empresa del reclutador
         Long idEmpresaActual = existente.getEmpresa() != null ? existente.getEmpresa().getIdEmpresa() : null;
         if (idEmpresaActual != null && !idEmpresaActual.equals(empresa.getIdEmpresa())) {
             List<Vendedor> subordinados = vendedorRepository.findByReclutador_IdUsuario(idVendedor);
@@ -137,13 +113,10 @@ public class VendedorService {
         return vendedorRepository.save(existente);
     }
 
-    /**
-     * Valida y resuelve el reclutador superior evitando autorreferencias,
-     * asignaciones entre empresas distintas y ciclos en la pirámide.
-     */
+    // Valida autorreferencias, fecha, misma empresa y ausencia de ciclos en la cadena de captación.
     private Vendedor resolverReclutador(Long idVendedorActual, Empresa empresa, VendedorRequest request) {
         if (request.getIdReclutador() == null) {
-            return null; // Vendedor en el nivel superior de la pirámide (sin reclutador)
+            return null;
         }
         if (idVendedorActual != null && idVendedorActual.equals(request.getIdReclutador())) {
             throw new IllegalArgumentException("Un vendedor no puede ser su propio reclutador.");
@@ -154,7 +127,6 @@ public class VendedorService {
 
         Vendedor reclutador = buscarPorId(request.getIdReclutador());
 
-        // Regla de negocio: el reclutador debe pertenecer a la misma empresa que el vendedor
         Empresa empresaReclutador = reclutador.getEmpresa();
         if (empresaReclutador == null || empresa.getIdEmpresa() == null
                 || !empresaReclutador.getIdEmpresa().equals(empresa.getIdEmpresa())) {
@@ -163,7 +135,6 @@ public class VendedorService {
             );
         }
 
-        // Verificar que no se forme un ciclo ascendente en la pirámide
         Vendedor ancestro = reclutador.getReclutador();
         while (ancestro != null) {
             if (idVendedorActual != null && idVendedorActual.equals(ancestro.getIdUsuario())) {
@@ -175,10 +146,7 @@ public class VendedorService {
         return reclutador;
     }
 
-    // --- BLOQUE 4: ELIMINACIÓN ---
-    /**
-     * Elimina un vendedor por su ID.
-     */
+    // Elimina un vendedor existente por su identificador.
     @Transactional
     public void eliminar(Long idVendedor) {
         Vendedor existente = buscarPorId(idVendedor);

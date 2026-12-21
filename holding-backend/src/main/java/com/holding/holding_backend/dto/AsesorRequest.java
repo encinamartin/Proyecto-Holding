@@ -1,25 +1,23 @@
 package com.holding.holding_backend.dto;
 
-/**
- * DTO de entrada para registrar o actualizar un Asesor profesional en el Holding.
- */
+// Define el payload de entrada para crear o actualizar un asesor desde los endpoints REST.
 public class AsesorRequest {
 
-    // --- BLOQUE 1: DATOS HEREDADOS DE USUARIO ---
+    // Agrupa los datos comunes de cuenta y perfil heredados de la entidad de usuario.
     private String username;
     private String password;
     private String nombre;
     private String direccion;
 
-    // --- BLOQUE 2: DATOS ESPECÍFICOS DE ASESOR ---
+    // Agrupa los campos propios de identificación y formación del asesor.
     private String codigoAsesor;
     private String titulacion;
 
-    // --- BLOQUE 3: CONSTRUCTORES ---
+    // Provee el constructor por defecto requerido para deserializar el JSON entrante.
     public AsesorRequest() {
     }
 
-    // --- BLOQUE 4: GETTERS Y SETTERS ---
+    // Expone los getters y setters para leer o asignar cada campo durante el mapeo.
     public String getUsername() {
         return username;
     }

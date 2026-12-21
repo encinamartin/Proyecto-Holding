@@ -1,43 +1,18 @@
 package com.holding.holding_backend.repository;
 
 import com.holding.holding_backend.model.Empresa;
-import org.springframework.data.jpa.repository.JpaRepository;
-
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-/**
- * Repositorio JPA para gestionar la persistencia y consultas sobre {@link Empresa}.
- */
-
+// Expone operaciones CRUD, validación por nombre y consulta por país sede para Empresa.
 public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
 
-    // --- BLOQUE 1: BÚSQUEDAS POR IDENTIDAD Y VALIDACIÓN DE UNICIDAD ---
-
-    /**
-     * Busca una empresa por su nombre comercial exacto.
-     *
-     * @param nombre Nombre de la empresa.
-     * @return Un Optional con la empresa encontrada.
-     */
+    // Busca una empresa por nombre exacto y comprueba si ya existe registrada.
     Optional<Empresa> findByNombre(String nombre);
 
-    /**
-     * Verifica si ya existe una empresa registrada con ese nombre.
-     *
-     * @param nombre Nombre comercial a comprobar.
-     * @return true si ya existe en la tabla 'empresas'.
-     */
     boolean existsByNombre(String nombre);
 
-    // --- BLOQUE 2: CONSULTAS RELACIONALES ---
-
-    /**
-     * Lista todas las empresas cuya sede principal se encuentra en un país determinado.
-     *
-     * @param idPais Identificador del país sede.
-     * @return Lista de empresas con sede en dicho país.
-     */
+    // Lista todas las empresas cuya sede principal pertenece al país indicado.
     List<Empresa> findByPaisSede_IdPais(Long idPais);
 }

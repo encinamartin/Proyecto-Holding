@@ -5,76 +5,58 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Entidad central que representa una empresa perteneciente al Holding.
- * Gestiona su sede única, sus múltiples países de operación y las áreas de mercado que cubre.
- */
-@Entity // Marca la clase como entidad JPA
-@Table(name = "empresas") // Mapea la clase a la tabla 'empresas'
+// Mapea cada empresa del holding a la tabla empresas con su sede, países y áreas.
+@Entity
+@Table(name = "empresas")
 public class Empresa {
 
-    // --- BLOQUE 1: IDENTIFICADOR Y DATOS BÁSICOS DE LA EMPRESA ---
+    // Define la clave primaria autoincremental de la empresa.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_empresa")
     private Long idEmpresa;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 100) // Nombre comercial único
+    // Guarda el nombre único, fecha de ingreso, facturación anual y ciudad sede.
+    @Column(name = "nombre", nullable = false, unique = true, length = 100)
     private String nombre;
 
-    @Column(name = "fecha_entrada_holding", nullable = false) // Fecha de incorporación al grupo
+    @Column(name = "fecha_entrada_holding", nullable = false)
     private LocalDate fechaEntradaHolding;
 
-    @Column(name = "facturacion_anual", nullable = false) // Volumen anual de ingresos
+    @Column(name = "facturacion_anual", nullable = false)
     private Double facturacionAnual;
 
-    @Column(name = "ciudad_sede", nullable = false, length = 100) // Ciudad donde radica su sede
+    @Column(name = "ciudad_sede", nullable = false, length = 100)
     private String ciudadSede;
 
-    // --- BLOQUE 2: RELACIÓN MUCHOS-A-UNO CON EL PAÍS SEDE ---
-    // Muchas empresas pueden tener sede en un mismo país, pero cada empresa tiene una única sede.
-    @ManyToOne(fetch = FetchType.EAGER) // Carga automáticamente los datos del país sede al consultar la empresa
-    @JoinColumn(name = "id_pais_sede", nullable = false) // Columna FK en la tabla 'empresas'
+    // Vincula la empresa con su único país sede mediante clave foránea obligatoria.
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_pais_sede", nullable = false)
     private Pais paisSede;
 
-    // --- BLOQUE 3: RELACIÓN MUCHOS-A-MUCHOS CON PAÍSES DE OPERACIÓN ---
-    // Una empresa opera en varios países y un país aloja operaciones de varias empresas.
-    // Hibernate gestiona automáticamente la tabla intermedia 'empresa_pais_operacion'.
+    // Mapea los países donde opera la empresa mediante la tabla intermedia empresa_pais_operacion.
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-        name = "empresa_pais_operacion", // Nombre exacto de la tabla intermedia en MySQL
-        joinColumns = @JoinColumn(name = "id_empresa"), // FK que apunta a esta empresa
-        inverseJoinColumns = @JoinColumn(name = "id_pais") // FK que apunta a cada país donde opera
+        name = "empresa_pais_operacion",
+        joinColumns = @JoinColumn(name = "id_empresa"),
+        inverseJoinColumns = @JoinColumn(name = "id_pais")
     )
     private Set<Pais> paisesOperacion = new HashSet<>();
 
-    // --- BLOQUE 4: RELACIÓN MUCHOS-A-MUCHOS CON ÁREAS DE MERCADO ---
-    // Una empresa puede cubrir varias áreas de mercado y cada área puede ser cubierta por varias empresas.
-    // Hibernate gestiona automáticamente la tabla intermedia 'empresa_area'.
+    // Mapea las áreas de mercado cubiertas por la empresa mediante la tabla intermedia empresa_area.
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-        name = "empresa_area", // Nombre exacto de la tabla intermedia en MySQL
-        joinColumns = @JoinColumn(name = "id_empresa"), // FK que apunta a esta empresa
-        inverseJoinColumns = @JoinColumn(name = "id_area") // FK que apunta a cada área cubierta
+        name = "empresa_area",
+        joinColumns = @JoinColumn(name = "id_empresa"),
+        inverseJoinColumns = @JoinColumn(name = "id_area")
     )
     private Set<AreaMercado> areasMercado = new HashSet<>();
 
-    // --- BLOQUE 5: CONSTRUCTORES ---
-    /**
-     * Constructor por defecto requerido por JPA/Hibernate.
-     */
+    // Provee el constructor por defecto requerido por JPA/Hibernate.
     public Empresa() {
     }
 
-    /**
-     * Constructor con parámetros principales para crear una empresa.
-     *
-     * @param nombre              Nombre único de la empresa.
-     * @param fechaEntradaHolding Fecha de ingreso al Holding.
-     * @param facturacionAnual    Facturación anual registrada.
-     * @param ciudadSede          Ciudad donde se ubica la sede.
-     * @param paisSede            País donde radica su sede principal.
-     */
+    // Inicializa una empresa con sus datos principales y su país sede.
     public Empresa(String nombre, LocalDate fechaEntradaHolding, Double facturacionAnual,
                    String ciudadSede, Pais paisSede) {
         this.nombre = nombre;
@@ -84,7 +66,7 @@ public class Empresa {
         this.paisSede = paisSede;
     }
 
-    // --- BLOQUE 6: GETTERS Y SETTERS ---
+    // Expone los getters y setters para leer o actualizar los atributos y relaciones.
     public Long getIdEmpresa() {
         return idEmpresa;
     }

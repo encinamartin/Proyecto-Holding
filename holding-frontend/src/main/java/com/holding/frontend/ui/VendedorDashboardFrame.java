@@ -5,26 +5,38 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.holding.frontend.client.ApiClient;
 import com.holding.frontend.model.SesionUsuario;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
 
-/**
- * Panel principal del Vendedor (consulta de perfil comercial y red de vendedores captados).
- */
+// Portal de consulta para vendedores con ficha comercial y red de captados.
 public class VendedorDashboardFrame extends JFrame {
 
+    // Define los formatos de fecha para UI/API y la sesión del vendedor autenticado.
     private static final DateTimeFormatter FMT_UI = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     private static final DateTimeFormatter FMT_API = DateTimeFormatter.ISO_LOCAL_DATE;
 
     private final SesionUsuario sesion;
 
+    // Mantiene las etiquetas de la ficha del vendedor y el modelo/tabla de subordinados.
     private final JLabel lblCodigo = new JLabel("-");
     private final JLabel lblNombre = new JLabel("-");
     private final JLabel lblDireccion = new JLabel("-");
@@ -35,6 +47,7 @@ public class VendedorDashboardFrame extends JFrame {
     private final DefaultTableModel modelCaptados;
     private final JTable tablaCaptados;
 
+    // Construye la cabecera, las pestañas de perfil y red de captados, y dispara la carga inicial.
     public VendedorDashboardFrame(SesionUsuario sesion) {
         this.sesion = sesion;
         setTitle("Holding Empresarial - Portal Vendedor");
@@ -45,7 +58,6 @@ public class VendedorDashboardFrame extends JFrame {
         setLayout(new BorderLayout());
         add(crearBarraSuperior(), BorderLayout.NORTH);
 
-        // Pestaña 1: Mi Perfil Comercial
         JPanel perfilPanel = new JPanel(new BorderLayout(10, 10));
         perfilPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
@@ -79,7 +91,6 @@ public class VendedorDashboardFrame extends JFrame {
         perfilPanel.add(ficha, BorderLayout.NORTH);
         perfilPanel.add(southPerfil, BorderLayout.SOUTH);
 
-        // Pestaña 2: Vendedores Captados
         JPanel captadosPanel = new JPanel(new BorderLayout(10, 10));
         captadosPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
@@ -110,6 +121,7 @@ public class VendedorDashboardFrame extends JFrame {
         cargarDatosVendedor();
     }
 
+    // Convierte fechas ISO de la API al formato visual DD-MM-AAAA.
     private String apiFechaAUI(String fechaApi) {
         if (fechaApi == null || fechaApi.isBlank()) return "";
         try {
@@ -119,6 +131,7 @@ public class VendedorDashboardFrame extends JFrame {
         }
     }
 
+    // Crea la barra superior con la identidad del vendedor y el botón de cierre de sesión.
     private JPanel crearBarraSuperior() {
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(new Color(30, 100, 75));
@@ -139,6 +152,7 @@ public class VendedorDashboardFrame extends JFrame {
         return top;
     }
 
+    // Carga en segundo plano el perfil y los vendedores captados para refrescar ficha y tabla.
     private void cargarDatosVendedor() {
         Long id = sesion.getIdUsuario();
         new SwingWorker<Void, Void>() {

@@ -8,64 +8,45 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Controlador REST para la gestión CRUD de las Áreas de Mercado del Holding.
- */
+// Expone los endpoints REST de áreas de mercado habilitando CORS para cualquier origen.
 @RestController
-@RequestMapping("/api/areas") // Ruta base para áreas de mercado
+@RequestMapping("/api/areas")
 @CrossOrigin(origins = "*")
 public class AreaMercadoController {
 
-    // --- BLOQUE 1: INYECCIÓN DE DEPENDENCIAS ---
+    // Guarda e inyecta el servicio que resuelve la lógica de áreas de mercado.
     private final AreaMercadoService areaMercadoService;
 
     public AreaMercadoController(AreaMercadoService areaMercadoService) {
         this.areaMercadoService = areaMercadoService;
     }
 
-    // --- BLOQUE 2: ENDPOINTS DE LECTURA (GET) ---
-    /**
-     * Lista todas las áreas de mercado.
-     * Ruta: GET /api/areas
-     */
+    // Devuelve el listado completo de áreas de mercado.
     @GetMapping
     public ResponseEntity<List<AreaMercado>> listarTodas() {
         return ResponseEntity.ok(areaMercadoService.listarTodas());
     }
 
-    /**
-     * Busca un área de mercado por su ID.
-     * Ruta: GET /api/areas/{id}
-     */
+    // Busca y devuelve un área de mercado por su ID.
     @GetMapping("/{id}")
     public ResponseEntity<AreaMercado> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(areaMercadoService.buscarPorId(id));
     }
 
-    // --- BLOQUE 3: ENDPOINTS DE ESCRITURA (POST, PUT, DELETE) ---
-    /**
-     * Crea una nueva área de mercado.
-     * Ruta: POST /api/areas
-     */
+    // Crea un área de mercado y responde con estado 201 Created.
     @PostMapping
     public ResponseEntity<AreaMercado> crear(@RequestBody AreaMercado area) {
         AreaMercado creada = areaMercadoService.crear(area);
         return ResponseEntity.status(HttpStatus.CREATED).body(creada);
     }
 
-    /**
-     * Modifica un área de mercado existente.
-     * Ruta: PUT /api/areas/{id}
-     */
+    // Actualiza los datos de un área de mercado existente.
     @PutMapping("/{id}")
     public ResponseEntity<AreaMercado> actualizar(@PathVariable Long id, @RequestBody AreaMercado area) {
         return ResponseEntity.ok(areaMercadoService.actualizar(id, area));
     }
 
-    /**
-     * Elimina un área de mercado por su ID.
-     * Ruta: DELETE /api/areas/{id}
-     */
+    // Elimina un área de mercado por ID y responde sin contenido.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         areaMercadoService.eliminar(id);

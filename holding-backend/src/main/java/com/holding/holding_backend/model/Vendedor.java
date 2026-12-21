@@ -4,63 +4,46 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
-/**
- * Entidad que representa a un Vendedor del Holding.
- * Pertenece a una única empresa y participa en una jerarquía piramidal de captación.
- */
-@Entity // Marca la subclase como entidad JPA
-@Table(name = "vendedores") // Mapea a la tabla hija 'vendedores'
-@PrimaryKeyJoinColumn(name = "id_usuario") // PK compartida con la tabla 'usuarios'
+// Mapea el perfil vendedor como subclase de Usuario con su empresa y jerarquía de captación.
+@Entity
+@Table(name = "vendedores")
+@PrimaryKeyJoinColumn(name = "id_usuario")
 public class Vendedor extends Usuario {
 
-    // --- BLOQUE 1: ATRIBUTO PROPIO DEL VENDEDOR ---
-    @Column(name = "codigo_vendedor", nullable = false, unique = true, length = 30) // Identificador comercial único
+    // Guarda el código comercial único del vendedor.
+    @Column(name = "codigo_vendedor", nullable = false, unique = true, length = 30)
     private String codigoVendedor;
 
-    // --- BLOQUE 2: RELACIÓN MUCHOS-A-UNO CON EMPRESA (UN VENDEDOR = UNA ÚNICA EMPRESA) ---
-    @ManyToOne(fetch = FetchType.EAGER) // Carga los datos de la empresa a la que pertenece
-    @JoinColumn(name = "id_empresa", nullable = false) // Columna FK obligatoria hacia 'empresas'
+    // Vincula al vendedor con la única empresa del holding a la que pertenece.
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_empresa", nullable = false)
     private Empresa empresa;
 
-    // --- BLOQUE 3: RELACIÓN RECURSIVA DE CAPTACIÓN (PIRÁMIDE DE VENDEDORES) ---
-    // Apunta a otro Vendedor que lo reclutó; es NULL si el vendedor está en la cima de la pirámide.
+    // Referencia al vendedor reclutador opcional y corta ciclos al serializar a JSON.
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_reclutador", nullable = true) // FK hacia 'vendedores.id_usuario'
-    @JsonIgnoreProperties({"reclutador", "empresa"}) // Corta ciclos infinitos al convertir la jerarquía a JSON
+    @JoinColumn(name = "id_reclutador", nullable = true)
+    @JsonIgnoreProperties({"reclutador", "empresa"})
     private Vendedor reclutador;
 
-    @Column(name = "fecha_captacion", nullable = true) // Fecha en que el reclutador captó a este vendedor
+    // Registra la fecha en que se produjo la captación cuando existe reclutador.
+    @Column(name = "fecha_captacion", nullable = true)
     private LocalDate fechaCaptacion;
 
-    // --- BLOQUE 4: CONSTRUCTORES ---
-    /**
-     * Constructor vacío requerido por JPA/Hibernate.
-     */
+    // Provee el constructor por defecto requerido por JPA/Hibernate.
     public Vendedor() {
     }
 
-    /**
-     * Constructor completo para registrar un nuevo Vendedor en el sistema.
-     *
-     * @param username       Nombre de usuario único.
-     * @param password       Contraseña de acceso.
-     * @param nombre         Nombre completo del vendedor.
-     * @param direccion      Domicilio del vendedor.
-     * @param codigoVendedor Código interno único del vendedor.
-     * @param empresa        Empresa única para la que trabaja.
-     * @param reclutador     Vendedor superior que lo captó (puede ser null).
-     * @param fechaCaptacion Fecha de captación (puede ser null si no tiene reclutador).
-     */
+    // Inicializa un vendedor nuevo fijando el rol VENDEDOR y sus datos de red.
     public Vendedor(String username, String password, String nombre, String direccion,
                     String codigoVendedor, Empresa empresa, Vendedor reclutador, LocalDate fechaCaptacion) {
-        super(username, password, nombre, direccion, "VENDEDOR"); // Asigna rol VENDEDOR en la superclase
+        super(username, password, nombre, direccion, "VENDEDOR");
         this.codigoVendedor = codigoVendedor;
         this.empresa = empresa;
         this.reclutador = reclutador;
         this.fechaCaptacion = fechaCaptacion;
     }
 
-    // --- BLOQUE 5: GETTERS Y SETTERS ---
+    // Expone los getters y setters para acceder o modificar los atributos y relaciones.
     public String getCodigoVendedor() {
         return codigoVendedor;
     }

@@ -1,34 +1,23 @@
 package com.holding.holding_backend.dto;
 
-/**
- * DTO de entrada que transporta las credenciales enviadas por el cliente Swing
- * durante el proceso de inicio de sesión.
- */
+// Define el payload de entrada con las credenciales para iniciar sesión en la API.
 public class LoginRequest {
 
-    // --- BLOQUE 1: CREDENCIALES DE ACCESO ---
-    private String username; // Nombre de usuario ingresado en el formulario
-    private String password; // Contraseña ingresada en el formulario
+    // Guarda el nombre de usuario y la contraseña enviados en la solicitud de acceso.
+    private String username;
+    private String password;
 
-    // --- BLOQUE 2: CONSTRUCTORES ---
-    /**
-     * Constructor vacío requerido por Jackson para deserializar el JSON entrante.
-     */
+    // Provee el constructor vacío necesario para que Jackson deserialice el JSON.
     public LoginRequest() {
     }
 
-    /**
-     * Constructor con parámetros.
-     *
-     * @param username Nombre de usuario.
-     * @param password Contraseña.
-     */
+    // Permite crear la solicitud con credenciales ya cargadas desde código o pruebas.
     public LoginRequest(String username, String password) {
         this.username = username;
         this.password = password;
     }
 
-    // --- BLOQUE 3: GETTERS Y SETTERS ---
+    // Expone los getters y setters para leer o asignar las credenciales durante el mapeo.
     public String getUsername() {
         return username;
     }

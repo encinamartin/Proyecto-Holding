@@ -6,22 +6,22 @@ import com.holding.holding_backend.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-/**
- * Componente de inicialización que garantiza la existencia de un usuario Administrador
- * por defecto al arrancar el servidor por primera vez.
- */
+// Corre una sola vez al iniciar la app para asegurar que exista el admin base.
 @Component
 public class DataInitializer implements CommandLineRunner {
 
+    // Guarda los repositorios necesarios para consultar y crear el admin.
     private final AdministradorRepository administradorRepository;
     private final UsuarioRepository usuarioRepository;
 
+    // Recibe e inyecta los repositorios que usa el inicializador.
     public DataInitializer(AdministradorRepository administradorRepository,
                            UsuarioRepository usuarioRepository) {
         this.administradorRepository = administradorRepository;
         this.usuarioRepository = usuarioRepository;
     }
 
+    // Revisa si falta "admin" y, si no está, lo crea y avisa por consola.
     @Override
     public void run(String... args) {
         if (!usuarioRepository.existsByUsername("admin")) {

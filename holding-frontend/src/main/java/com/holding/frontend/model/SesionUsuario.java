@@ -1,16 +1,16 @@
 package com.holding.frontend.model;
 
-/**
- * Modelo ligero que representa la sesión activa del usuario autenticado en el cliente Swing.
- */
+// Representa los datos de solo lectura de la sesión activa en el cliente Swing.
 public class SesionUsuario {
 
+    // Almacena los identificadores, datos básicos y rol del usuario autenticado.
     private Long idUsuario;
     private String username;
     private String nombre;
     private String direccion;
     private String rol;
 
+    // Expone los accesores de lectura para consultar los atributos de la sesión.
     public Long getIdUsuario() {
         return idUsuario;
     }

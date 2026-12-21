@@ -3,28 +3,25 @@ package com.holding.holding_backend.dto;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * DTO de entrada para crear o actualizar una Empresa desde el cliente Swing,
- * transportando los identificadores de su sede, países de operación y áreas de mercado.
- */
+// Define el payload de entrada para crear o actualizar una empresa y sus relaciones desde la API.
 public class EmpresaRequest {
 
-    // --- BLOQUE 1: DATOS BÁSICOS DE LA EMPRESA ---
+    // Agrupa los datos generales, financieros y de ubicación de la empresa.
     private String nombre;
     private LocalDate fechaEntradaHolding;
     private Double facturacionAnual;
     private String ciudadSede;
 
-    // --- BLOQUE 2: IDENTIFICADORES DE RELACIONES ---
-    private Long idPaisSede;                 // ID único del país donde radica la sede
-    private List<Long> idsPaisesOperacion;   // IDs de los países donde opera la empresa
-    private List<Long> idsAreasMercado;      // IDs de las áreas de mercado que cubre
+    // Agrupa los identificadores de país sede, países de operación y áreas de mercado asociadas.
+    private Long idPaisSede;
+    private List<Long> idsPaisesOperacion;
+    private List<Long> idsAreasMercado;
 
-    // --- BLOQUE 3: CONSTRUCTORES ---
+    // Provee el constructor por defecto requerido para deserializar el JSON entrante.
     public EmpresaRequest() {
     }
 
-    // --- BLOQUE 4: GETTERS Y SETTERS ---
+    // Expone los getters y setters para leer o asignar cada campo durante el mapeo.
     public String getNombre() {
         return nombre;
     }

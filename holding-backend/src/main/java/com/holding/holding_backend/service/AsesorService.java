@@ -6,20 +6,20 @@ import com.holding.holding_backend.model.AreaMercado;
 import com.holding.holding_backend.model.Asesor;
 import com.holding.holding_backend.model.AsignacionAsesor;
 import com.holding.holding_backend.model.Empresa;
-import com.holding.holding_backend.repository.*;
+import com.holding.holding_backend.repository.AreaMercadoRepository;
+import com.holding.holding_backend.repository.AsesorRepository;
+import com.holding.holding_backend.repository.AsignacionAsesorRepository;
+import com.holding.holding_backend.repository.EmpresaRepository;
+import com.holding.holding_backend.repository.UsuarioRepository;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-/**
- * Servicio que administra a los Asesores del Holding y sus asignaciones ternarias
- * hacia combinaciones específicas de Empresa y Área de Mercado.
- */
+// Gestiona el CRUD de asesores y las asignaciones ternarias asesor-empresa-área.
 @Service
 public class AsesorService {
 
-    // --- BLOQUE 1: INYECCIÓN DE DEPENDENCIAS ---
+    // Inyecta los repositorios necesarios para asesores, usuarios, empresas, áreas y asignaciones.
     private final AsesorRepository asesorRepository;
     private final UsuarioRepository usuarioRepository;
     private final EmpresaRepository empresaRepository;
@@ -38,25 +38,17 @@ public class AsesorService {
         this.asignacionRepository = asignacionRepository;
     }
 
-    // --- BLOQUE 2: GESTIÓN CRUD DE ASESORES ---
-    /**
-     * Lista todos los asesores registrados en el sistema.
-     */
+    // Consulta todos los asesores o recupera uno por ID lanzando error si no existe.
     public List<Asesor> listarTodos() {
         return asesorRepository.findAll();
     }
 
-    /**
-     * Busca un asesor por su ID de usuario.
-     */
     public Asesor buscarPorId(Long idAsesor) {
         return asesorRepository.findById(idAsesor)
                 .orElseThrow(() -> new RuntimeException("No se encontró el asesor con ID: " + idAsesor));
     }
 
-    /**
-     * Da de alta un nuevo asesor validando username y código profesional único.
-     */
+    // Crea un asesor validando que username y código profesional no estén duplicados.
     @Transactional
     public Asesor crear(AsesorRequest request) {
         if (usuarioRepository.existsByUsername(request.getUsername().trim())) {
@@ -78,9 +70,7 @@ public class AsesorService {
         return asesorRepository.save(asesor);
     }
 
-    /**
-     * Actualiza los datos personales y titulación de un asesor existente.
-     */
+    // Actualiza un asesor verificando unicidad y conservando la contraseña si llega vacía.
     @Transactional
     public Asesor actualizar(Long idAsesor, AsesorRequest request) {
         Asesor existente = buscarPorId(idAsesor);
@@ -106,36 +96,23 @@ public class AsesorService {
         return asesorRepository.save(existente);
     }
 
-    /**
-     * Elimina un asesor por su ID.
-     */
+    // Elimina un asesor existente por su identificador.
     @Transactional
     public void eliminar(Long idAsesor) {
         Asesor existente = buscarPorId(idAsesor);
         asesorRepository.delete(existente);
     }
 
-    // --- BLOQUE 3: GESTIÓN DE ASIGNACIONES TERNARIAS (ASESOR - EMPRESA - ÁREA) ---
-    /**
-     * Lista todas las asignaciones registradas en el Holding.
-     */
+    // Lista todas las asignaciones o las correspondientes a un asesor específico.
     public List<AsignacionAsesor> listarTodasLasAsignaciones() {
         return asignacionRepository.findAll();
     }
 
-    /**
-     * Lista las empresas y áreas asignadas a un asesor en particular.
-     */
     public List<AsignacionAsesor> listarAsignacionesPorAsesor(Long idAsesor) {
         return asignacionRepository.findByAsesor_IdUsuario(idAsesor);
     }
 
-    /**
-     * Registra una nueva asignación ternaria validando:
-     * 1. Que existan el asesor, la empresa y el área de mercado.
-     * 2. Que la empresa realmente opere en esa área de mercado.
-     * 3. Que no exista ya una asignación idéntica.
-     */
+    // Registra una asignación ternaria validando existencia, cobertura del área y no duplicación.
     @Transactional
     public AsignacionAsesor asignarAsesor(AsignacionRequest request) {
         if (request.getFechaInicio() == null) {
@@ -148,7 +125,6 @@ public class AsesorService {
         AreaMercado area = areaMercadoRepository.findById(request.getIdArea())
                 .orElseThrow(() -> new RuntimeException("El área de mercado seleccionada no existe."));
 
-        // Regla de coherencia del dominio: la empresa debe cubrir el área en la que se la asesora
         boolean empresaCubreArea = empresa.getAreasMercado().stream()
                 .anyMatch(a -> a.getIdArea().equals(area.getIdArea()));
         if (!empresaCubreArea) {
@@ -156,7 +132,6 @@ public class AsesorService {
                     "' no opera actualmente en el área '" + area.getNombre() + "'.");
         }
 
-        // Evitar duplicado de la misma terna (Asesor, Empresa, Área)
         if (asignacionRepository.existsByAsesor_IdUsuarioAndEmpresa_IdEmpresaAndAreaMercado_IdArea(
                 asesor.getIdUsuario(), empresa.getIdEmpresa(), area.getIdArea())) {
             throw new RuntimeException("Este asesor ya está asignado a esa empresa y área de mercado.");
@@ -166,9 +141,7 @@ public class AsesorService {
         return asignacionRepository.save(asignacion);
     }
 
-    /**
-     * Elimina una asignación ternaria existente por su ID.
-     */
+    // Elimina una asignación ternaria previa verificación de su existencia.
     @Transactional
     public void eliminarAsignacion(Long idAsignacion) {
         AsignacionAsesor asignacion = asignacionRepository.findById(idAsignacion)

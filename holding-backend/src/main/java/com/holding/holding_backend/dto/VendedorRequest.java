@@ -2,29 +2,26 @@ package com.holding.holding_backend.dto;
 
 import java.time.LocalDate;
 
-/**
- * DTO de entrada para registrar o actualizar un Vendedor,
- * vinculándolo a su única empresa y opcionalmente a un vendedor reclutador.
- */
+// Define el payload de entrada para crear o actualizar un vendedor y su vínculo jerárquico.
 public class VendedorRequest {
 
-    // --- BLOQUE 1: DATOS HEREDADOS DE USUARIO ---
+    // Agrupa los datos comunes de cuenta y perfil heredados de la entidad de usuario.
     private String username;
     private String password;
     private String nombre;
     private String direccion;
 
-    // --- BLOQUE 2: DATOS ESPECÍFICOS DE VENDEDOR Y PIRÁMIDE ---
+    // Agrupa el código, la empresa asignada, el reclutador opcional y la fecha de captación.
     private String codigoVendedor;
-    private Long idEmpresa;            // Obligatorio: empresa única a la que pertenece
-    private Long idReclutador;         // Opcional (null si está en la cima de la pirámide)
-    private LocalDate fechaCaptacion;  // Fecha en que fue captado (si tiene reclutador)
+    private Long idEmpresa;
+    private Long idReclutador;
+    private LocalDate fechaCaptacion;
 
-    // --- BLOQUE 3: CONSTRUCTORES ---
+    // Provee el constructor por defecto requerido para deserializar el JSON entrante.
     public VendedorRequest() {
     }
 
-    // --- BLOQUE 4: GETTERS Y SETTERS ---
+    // Expone los getters y setters para leer o asignar cada campo durante el mapeo.
     public String getUsername() {
         return username;
     }

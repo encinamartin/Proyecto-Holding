@@ -7,21 +7,17 @@ import com.holding.holding_backend.model.Pais;
 import com.holding.holding_backend.repository.AreaMercadoRepository;
 import com.holding.holding_backend.repository.EmpresaRepository;
 import com.holding.holding_backend.repository.PaisRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Servicio que gestiona las reglas de negocio de las Empresas del Holding,
- * resolviendo su sede principal, sus países de operación y sus áreas de mercado.
- */
+// Coordina el ciclo de vida, validaciones y relaciones geográficas/sectoriales de Empresa.
 @Service
 public class EmpresaService {
 
-    // --- BLOQUE 1: INYECCIÓN DE DEPENDENCIAS ---
+    // Inyecta los repositorios de empresas, países y áreas de mercado.
     private final EmpresaRepository empresaRepository;
     private final PaisRepository paisRepository;
     private final AreaMercadoRepository areaMercadoRepository;
@@ -34,35 +30,17 @@ public class EmpresaService {
         this.areaMercadoRepository = areaMercadoRepository;
     }
 
-    // --- BLOQUE 2: OPERACIONES DE LECTURA ---
-    /**
-     * Obtiene todas las empresas pertenecientes al Holding.
-     *
-     * @return Lista completa de empresas.
-     */
+    // Consulta todas las empresas o recupera una por ID lanzando error si no existe.
     public List<Empresa> listarTodas() {
         return empresaRepository.findAll();
     }
 
-    /**
-     * Busca una empresa por su identificador primario.
-     *
-     * @param idEmpresa ID de la empresa.
-     * @return Entidad Empresa encontrada.
-     */
     public Empresa buscarPorId(Long idEmpresa) {
         return empresaRepository.findById(idEmpresa)
                 .orElseThrow(() -> new RuntimeException("No se encontró la empresa con ID: " + idEmpresa));
     }
 
-    // --- BLOQUE 3: ALTA Y ACTUALIZACIÓN CON RESOLUCIÓN DE RELACIONES ---
-    /**
-     * Da de alta una nueva empresa validando unicidad de nombre, existencia del país sede
-     * y asignando al menos un país de operación y un área de mercado.
-     *
-     * @param request DTO con los datos y listas de IDs seleccionados.
-     * @return Empresa persistida en MySQL.
-     */
+    // Crea o actualiza una empresa validando nombre único y delegando el mapeo de relaciones.
     @Transactional
     public Empresa crear(EmpresaRequest request) {
         String nombreNormalizado = normalizarTextoObligatorio(request.getNombre(), "El nombre de la empresa es obligatorio.");
@@ -76,13 +54,6 @@ public class EmpresaService {
         return empresaRepository.save(empresa);
     }
 
-    /**
-     * Actualiza los datos básicos, la sede, los países de operación y las áreas de una empresa.
-     *
-     * @param idEmpresa ID de la empresa a modificar.
-     * @param request   Nuevos datos desde el formulario.
-     * @return Empresa actualizada.
-     */
     @Transactional
     public Empresa actualizar(Long idEmpresa, EmpresaRequest request) {
         Empresa existente = buscarPorId(idEmpresa);
@@ -97,11 +68,8 @@ public class EmpresaService {
         return empresaRepository.save(existente);
     }
 
-    /**
-     * Método auxiliar privado que valida y carga las relaciones N:1 y N:M de una Empresa.
-     */
+    // Valida campos mínimos, resuelve sede y conjuntos N:M y asigna los datos a la entidad.
     private void mapearDatosYRelaciones(Empresa empresa, EmpresaRequest request, String nombreNormalizado) {
-        // 1. Validar campos obligatorios y relaciones mínimas
         if (request.getIdPaisSede() == null) {
             throw new IllegalArgumentException("Toda empresa debe tener asignado un país sede.");
         }
@@ -116,11 +84,9 @@ public class EmpresaService {
             throw new IllegalArgumentException("Debe seleccionar al menos un área de mercado.");
         }
 
-        // 2. Buscar el país sede en la base de datos
         Pais paisSede = paisRepository.findById(request.getIdPaisSede())
                 .orElseThrow(() -> new IllegalArgumentException("El país sede seleccionado no existe."));
 
-        // 3. Resolver el conjunto de países de operación (tabla intermedia empresa_pais_operacion)
         Set<Long> idsPaisesUnicos = new HashSet<>(request.getIdsPaisesOperacion());
         List<Pais> paisesEncontrados = paisRepository.findAllById(idsPaisesUnicos);
         if (paisesEncontrados.size() != idsPaisesUnicos.size()) {
@@ -128,7 +94,6 @@ public class EmpresaService {
         }
         Set<Pais> paisesOperacion = new HashSet<>(paisesEncontrados);
 
-        // 4. Resolver el conjunto de áreas de mercado (tabla intermedia empresa_area)
         Set<Long> idsAreasUnicas = new HashSet<>(request.getIdsAreasMercado());
         List<AreaMercado> areasEncontradas = areaMercadoRepository.findAllById(idsAreasUnicas);
         if (areasEncontradas.size() != idsAreasUnicas.size()) {
@@ -136,7 +101,6 @@ public class EmpresaService {
         }
         Set<AreaMercado> areas = new HashSet<>(areasEncontradas);
 
-        // 5. Asignar atributos y colecciones a la entidad Empresa
         empresa.setNombre(nombreNormalizado);
         empresa.setFechaEntradaHolding(request.getFechaEntradaHolding());
         empresa.setFacturacionAnual(request.getFacturacionAnual());
@@ -146,6 +110,7 @@ public class EmpresaService {
         empresa.setAreasMercado(areas);
     }
 
+    // Valida que un texto obligatorio no esté vacío y recorta espacios laterales.
     private String normalizarTextoObligatorio(String valor, String mensajeError) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(mensajeError);
@@ -153,12 +118,7 @@ public class EmpresaService {
         return valor.trim();
     }
 
-    // --- BLOQUE 4: BAJA DE EMPRESA ---
-    /**
-     * Elimina una empresa del Holding por su ID.
-     *
-     * @param idEmpresa ID de la empresa a eliminar.
-     */
+    // Elimina una empresa existente por su identificador.
     @Transactional
     public void eliminar(Long idEmpresa) {
         Empresa existente = buscarPorId(idEmpresa);

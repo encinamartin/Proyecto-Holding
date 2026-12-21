@@ -2,53 +2,39 @@ package com.holding.holding_backend.model;
 
 import jakarta.persistence.*;
 
-/**
- * Clase base abstracta que representa a cualquier usuario autenticable del sistema.
- * Implementa herencia JOINED en Hibernate para especializarse en Administrador, Vendedor o Asesor.
- */
-@Entity // Declara la clase como entidad persistente en JPA
-@Table(name = "usuarios") // Vincula la clase padre con la tabla 'usuarios'
-@Inheritance(strategy = InheritanceType.JOINED) // Cada subclase tiene su propia tabla unida por 'id_usuario'
+// Define la entidad base abstracta de usuarios con herencia JOINED hacia tablas por rol.
+@Entity
+@Table(name = "usuarios")
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Usuario {
 
-    // --- BLOQUE 1: IDENTIFICADOR PRIMARIO COMPARTIDO POR TODA LA JERARQUÍA ---
+    // Define la clave primaria autoincremental compartida por toda la jerarquía.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_usuario")
     private Long idUsuario;
 
-    // --- BLOQUE 2: CREDENCIALES Y DATOS PERSONALES COMUNES ---
-    @Column(name = "username", nullable = false, unique = true, length = 50) // Nombre de inicio de sesión único
+    // Guarda las credenciales, datos personales y rol lógico del usuario.
+    @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
 
-    @Column(name = "password", nullable = false, length = 100) // Contraseña de acceso al sistema
+    @Column(name = "password", nullable = false, length = 100)
     private String password;
 
-    @Column(name = "nombre", nullable = false, length = 100) // Nombre completo del usuario
+    @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "direccion", nullable = false, length = 150) // Domicilio registrado
+    @Column(name = "direccion", nullable = false, length = 150)
     private String direccion;
 
-    @Column(name = "rol", nullable = false, length = 20) // Discriminador lógico de rol: ADMIN, VENDEDOR o ASESOR
+    @Column(name = "rol", nullable = false, length = 20)
     private String rol;
 
-    // --- BLOQUE 3: CONSTRUCTORES ---
-    /**
-     * Constructor vacío requerido por JPA/Hibernate.
-     */
+    // Provee el constructor por defecto requerido por JPA/Hibernate.
     public Usuario() {
     }
 
-    /**
-     * Constructor base invocado desde las subclases mediante super(...).
-     *
-     * @param username  Nombre de usuario único.
-     * @param password  Contraseña del usuario.
-     * @param nombre    Nombre completo.
-     * @param direccion Dirección física.
-     * @param rol       Rol asignado dentro del sistema.
-     */
+    // Inicializa los atributos comunes de usuario invocado desde cada subclase.
     public Usuario(String username, String password, String nombre, String direccion, String rol) {
         this.username = username;
         this.password = password;
@@ -57,7 +43,7 @@ public abstract class Usuario {
         this.rol = rol;
     }
 
-    // --- BLOQUE 4: GETTERS Y SETTERS ---
+    // Expone los getters y setters para acceder o modificar los campos comunes.
     public Long getIdUsuario() {
         return idUsuario;
     }

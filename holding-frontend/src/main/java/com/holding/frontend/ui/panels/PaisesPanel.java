@@ -4,20 +4,28 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.holding.frontend.client.ApiClient;
-
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
-/**
- * Panel CRUD para la gestión de Países (/api/paises).
- */
+// Panel CRUD en Swing para consultar, crear, editar y eliminar países.
 public class PaisesPanel extends JPanel {
 
+    // Mantiene el modelo tabular, la grilla, los campos del formulario y el ID en edición.
     private final DefaultTableModel tableModel;
     private final JTable tabla;
     private final JTextField txtNombre;
@@ -26,11 +34,11 @@ public class PaisesPanel extends JPanel {
     private final JTextField txtHabitantes;
     private Long idSeleccionado = null;
 
+    // Construye el layout, controles, listeners de eventos y dispara la carga inicial.
     public PaisesPanel() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(12, 12, 12, 12));
 
-        // Formulario superior
         JPanel formPanel = new JPanel(new GridLayout(2, 4, 10, 8));
         formPanel.setBorder(new TitledBorder("Datos del País"));
 
@@ -50,7 +58,6 @@ public class PaisesPanel extends JPanel {
         txtHabitantes = new JTextField();
         formPanel.add(txtHabitantes);
 
-        // Barra de botones
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         JButton btnGuardar = new JButton("Guardar / Actualizar");
         JButton btnEliminar = new JButton("Eliminar Seleccionado");
@@ -67,7 +74,6 @@ public class PaisesPanel extends JPanel {
         topContainer.add(btnPanel, BorderLayout.SOUTH);
         add(topContainer, BorderLayout.NORTH);
 
-        // Tabla central
         tableModel = new DefaultTableModel(new String[]{"ID", "Nombre", "Capital", "PIB", "Habitantes"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -78,7 +84,6 @@ public class PaisesPanel extends JPanel {
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        // Eventos
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tabla.getSelectedRow() != -1) {
                 cargarFilaEnFormulario(tabla.getSelectedRow());
@@ -93,6 +98,7 @@ public class PaisesPanel extends JPanel {
         cargarDatos();
     }
 
+    // Vuelca los valores de la fila seleccionada al formulario para su edición.
     private void cargarFilaEnFormulario(int row) {
         idSeleccionado = Long.valueOf(tableModel.getValueAt(row, 0).toString());
         txtNombre.setText(tableModel.getValueAt(row, 1).toString());
@@ -101,6 +107,7 @@ public class PaisesPanel extends JPanel {
         txtHabitantes.setText(tableModel.getValueAt(row, 4).toString());
     }
 
+    // Restablece los campos del formulario y quita la selección activa de la tabla.
     private void limpiarFormulario() {
         idSeleccionado = null;
         txtNombre.setText("");
@@ -110,6 +117,7 @@ public class PaisesPanel extends JPanel {
         tabla.clearSelection();
     }
 
+    // Carga de forma asíncrona el listado de países desde /api/paises y refresca la tabla.
     public void cargarDatos() {
         new SwingWorker<JsonArray, Void>() {
             @Override
@@ -142,6 +150,7 @@ public class PaisesPanel extends JPanel {
         }.execute();
     }
 
+    // Valida campos y tipos numéricos, luego envía POST (alta) o PUT (edición) a /api/paises.
     private void guardarPais() {
         String nombre = txtNombre.getText().trim();
         String capital = txtCapital.getText().trim();
@@ -194,6 +203,7 @@ public class PaisesPanel extends JPanel {
         }.execute();
     }
 
+    // Solicita confirmación y elimina el país seleccionado mediante DELETE /api/paises/{id}.
     private void eliminarPais() {
         if (idSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un país de la tabla para eliminar.");

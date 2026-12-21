@@ -4,23 +4,36 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.holding.frontend.client.ApiClient;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
 
-/**
- * Panel para la gestión de Asesores (/api/asesores) y Asignaciones Ternarias Asesor-Empresa-Área.
- */
+// Panel Swing para administrar asesores y sus asignaciones ternarias empresa-área.
 public class AsesoresPanel extends JPanel {
 
+    // Define los formatos de fecha para interfaz y API junto con el ítem tipado de combos.
     private static final DateTimeFormatter FMT_UI = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     private static final DateTimeFormatter FMT_API = DateTimeFormatter.ISO_LOCAL_DATE;
 
@@ -39,7 +52,7 @@ public class AsesoresPanel extends JPanel {
         }
     }
 
-    // Sección Asesores
+    // Mantiene el estado del formulario, tabla y caché de asesores seleccionados.
     private final DefaultTableModel modelAsesores;
     private final JTable tablaAsesores;
     private final JTextField txtCodigoAsesor;
@@ -51,13 +64,14 @@ public class AsesoresPanel extends JPanel {
     private Long idAsesorSeleccionado = null;
     private final List<JsonObject> cacheAsesores = new ArrayList<>();
 
-    // Sección Asignaciones Ternarias (Asesor - Empresa - Área)
+    // Mantiene los controles y la tabla de asignaciones ternarias del asesor activo.
     private final DefaultTableModel modelAsignaciones;
     private final JTable tablaAsignaciones;
     private final JComboBox<ItemOpcion> cmbEmpresa;
     private final JComboBox<ItemOpcion> cmbArea;
     private final JTextField txtFechaInicio;
 
+    // Construye el split pane superior/inferior, registra eventos y dispara la carga inicial.
     public AsesoresPanel() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(12, 12, 12, 12));
@@ -65,7 +79,6 @@ public class AsesoresPanel extends JPanel {
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
         splitPane.setResizeWeight(0.55);
 
-        // ================= MITAD SUPERIOR: CRUD DE ASESORES =================
         JPanel panelSuperior = new JPanel(new BorderLayout(8, 8));
         panelSuperior.setBorder(new TitledBorder("1. Gestión de Asesores del Holding"));
 
@@ -122,7 +135,6 @@ public class AsesoresPanel extends JPanel {
         panelSuperior.add(topFormWrapper, BorderLayout.NORTH);
         panelSuperior.add(new JScrollPane(tablaAsesores), BorderLayout.CENTER);
 
-        // ================= MITAD INFERIOR: ASIGNACIÓN TERNARIA =================
         JPanel panelInferior = new JPanel(new BorderLayout(8, 8));
         panelInferior.setBorder(new TitledBorder("2. Asignaciones del Asesor Seleccionado (Empresa + Área de Mercado)"));
 
@@ -161,7 +173,6 @@ public class AsesoresPanel extends JPanel {
         splitPane.setBottomComponent(panelInferior);
         add(splitPane, BorderLayout.CENTER);
 
-        // Eventos
         tablaAsesores.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tablaAsesores.getSelectedRow() != -1) {
                 cargarAsesorEnFormulario(tablaAsesores.getSelectedRow());
@@ -178,6 +189,7 @@ public class AsesoresPanel extends JPanel {
         cargarCatalogosYDatos();
     }
 
+    // Convierte fechas entre el formato visual (DD-MM-AAAA) y el formato ISO de la API.
     private String apiFechaAUI(String fechaApi) {
         if (fechaApi == null || fechaApi.isBlank()) return "";
         try {
@@ -191,6 +203,7 @@ public class AsesoresPanel extends JPanel {
         return LocalDate.parse(fechaUi.trim(), FMT_UI).format(FMT_API);
     }
 
+    // Carga en segundo plano asesores, empresas y áreas para poblar combos y tabla principal.
     public void cargarCatalogosYDatos() {
         new SwingWorker<Void, Void>() {
             private JsonArray asesoresJson;
@@ -254,6 +267,7 @@ public class AsesoresPanel extends JPanel {
         }.execute();
     }
 
+    // Rellena el formulario con el asesor seleccionado y consulta sus asignaciones vigentes.
     private void cargarAsesorEnFormulario(int row) {
         if (row < 0 || row >= cacheAsesores.size()) return;
         JsonObject a = cacheAsesores.get(row);
@@ -274,6 +288,7 @@ public class AsesoresPanel extends JPanel {
         cargarAsignacionesDeAsesor(idAsesorSeleccionado);
     }
 
+    // Consulta en segundo plano las asignaciones ternarias asociadas a un asesor.
     private void cargarAsignacionesDeAsesor(Long idAsesor) {
         new SwingWorker<JsonArray, Void>() {
             @Override
@@ -310,6 +325,7 @@ public class AsesoresPanel extends JPanel {
         }.execute();
     }
 
+    // Limpia ambos formularios, la selección de asesores y la tabla de asignaciones.
     private void limpiarFormulario() {
         idAsesorSeleccionado = null;
         txtCodigoAsesor.setText("");
@@ -323,6 +339,7 @@ public class AsesoresPanel extends JPanel {
         modelAsignaciones.setRowCount(0);
     }
 
+    // Valida el formulario y envía POST (alta) o PUT (actualización) para el asesor.
     private void guardarAsesor() {
         String codigo = txtCodigoAsesor.getText().trim();
         String nombre = txtNombre.getText().trim();
@@ -378,6 +395,7 @@ public class AsesoresPanel extends JPanel {
         }.execute();
     }
 
+    // Confirma y elimina el asesor seleccionado mediante DELETE /api/asesores/{id}.
     private void eliminarAsesor() {
         if (idAsesorSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un asesor de la tabla.");
@@ -412,6 +430,7 @@ public class AsesoresPanel extends JPanel {
         }.execute();
     }
 
+    // Registra una nueva asignación ternaria para el asesor seleccionado previa validación de fecha.
     private void asignarEmpresaArea() {
         if (idAsesorSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Primero seleccione un asesor en la tabla superior.");
@@ -463,6 +482,7 @@ public class AsesoresPanel extends JPanel {
         }.execute();
     }
 
+    // Elimina la asignación seleccionada en la tabla inferior y refresca el listado del asesor.
     private void eliminarAsignacion() {
         int row = tablaAsignaciones.getSelectedRow();
         if (idAsesorSeleccionado == null || row == -1) {

@@ -8,64 +8,45 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Controlador REST para la gestión CRUD de los Países del Holding.
- */
+// Expone el API REST de países bajo /api/paises con CORS abierto para clientes web y de escritorio.
 @RestController
-@RequestMapping("/api/paises") // Ruta base para gestión de países
+@RequestMapping("/api/paises")
 @CrossOrigin(origins = "*")
 public class PaisController {
 
-    // --- BLOQUE 1: INYECCIÓN DE DEPENDENCIAS ---
+    // Inyecta el servicio de países para separar la capa HTTP de la lógica de negocio.
     private final PaisService paisService;
 
     public PaisController(PaisService paisService) {
         this.paisService = paisService;
     }
 
-    // --- BLOQUE 2: ENDPOINTS DE LECTURA (GET) ---
-    /**
-     * Lista todos los países registrados.
-     * Ruta: GET /api/paises
-     */
+    // Devuelve el listado completo de países registrados con HTTP 200.
     @GetMapping
     public ResponseEntity<List<Pais>> listarTodos() {
         return ResponseEntity.ok(paisService.listarTodos());
     }
 
-    /**
-     * Obtiene un país por su ID.
-     * Ruta: GET /api/paises/{id}
-     */
+    // Busca y devuelve un país específico identificado por su ID.
     @GetMapping("/{id}")
     public ResponseEntity<Pais> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(paisService.buscarPorId(id));
     }
 
-    // --- BLOQUE 3: ENDPOINTS DE ESCRITURA (POST, PUT, DELETE) ---
-    /**
-     * Da de alta un nuevo país.
-     * Ruta: POST /api/paises
-     */
+    // Registra un nuevo país a partir del JSON recibido y responde con HTTP 201.
     @PostMapping
     public ResponseEntity<Pais> crear(@RequestBody Pais pais) {
         Pais creado = paisService.crear(pais);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
-    /**
-     * Actualiza un país existente.
-     * Ruta: PUT /api/paises/{id}
-     */
+    // Actualiza los datos de un país existente por ID y devuelve el registro modificado.
     @PutMapping("/{id}")
     public ResponseEntity<Pais> actualizar(@PathVariable Long id, @RequestBody Pais pais) {
         return ResponseEntity.ok(paisService.actualizar(id, pais));
     }
 
-    /**
-     * Elimina un país por su ID.
-     * Ruta: DELETE /api/paises/{id}
-     */
+    // Elimina un país por ID y responde con HTTP 204 sin cuerpo.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         paisService.eliminar(id);

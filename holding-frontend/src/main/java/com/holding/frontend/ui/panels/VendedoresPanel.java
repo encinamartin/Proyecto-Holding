@@ -4,23 +4,36 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.holding.frontend.client.ApiClient;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
 
-/**
- * Panel CRUD para la gestión de Vendedores y su jerarquía de captación (/api/vendedores).
- */
+// Panel CRUD en Swing para administrar vendedores, su empresa y su red de captación.
 public class VendedoresPanel extends JPanel {
 
+    // Define los formatos de fecha para UI/API y el ítem tipado de los combos.
     private static final DateTimeFormatter FMT_UI = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     private static final DateTimeFormatter FMT_API = DateTimeFormatter.ISO_LOCAL_DATE;
 
@@ -39,6 +52,7 @@ public class VendedoresPanel extends JPanel {
         }
     }
 
+    // Mantiene la tabla, los campos del formulario, los combos jerárquicos y la caché.
     private final DefaultTableModel tableModel;
     private final JTable tabla;
 
@@ -54,6 +68,7 @@ public class VendedoresPanel extends JPanel {
     private Long idSeleccionado = null;
     private final List<JsonObject> cacheVendedores = new ArrayList<>();
 
+    // Construye el formulario, la barra de botones, la tabla y dispara la carga inicial.
     public VendedoresPanel() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(12, 12, 12, 12));
@@ -134,6 +149,7 @@ public class VendedoresPanel extends JPanel {
         cargarCatalogosYDatos();
     }
 
+    // Convierte fechas entre el formato visual (DD-MM-AAAA) y el formato ISO de la API.
     private String apiFechaAUI(String fechaApi) {
         if (fechaApi == null || fechaApi.isBlank()) return "";
         try {
@@ -147,6 +163,7 @@ public class VendedoresPanel extends JPanel {
         return LocalDate.parse(fechaUi.trim(), FMT_UI).format(FMT_API);
     }
 
+    // Carga en segundo plano empresas y vendedores para poblar combos, caché y tabla.
     public void cargarCatalogosYDatos() {
         new SwingWorker<Void, Void>() {
             private JsonArray empresasJson;
@@ -225,6 +242,7 @@ public class VendedoresPanel extends JPanel {
         }.execute();
     }
 
+    // Rellena el formulario y sincroniza empresa y captador con la fila seleccionada.
     private void cargarFilaEnFormulario(int row) {
         if (row < 0 || row >= cacheVendedores.size()) return;
         JsonObject v = cacheVendedores.get(row);
@@ -271,6 +289,7 @@ public class VendedoresPanel extends JPanel {
         }
     }
 
+    // Restablece los campos del formulario, selecciones de combos y fila activa.
     private void limpiarFormulario() {
         idSeleccionado = null;
         txtCodigoVendedor.setText("");
@@ -284,6 +303,7 @@ public class VendedoresPanel extends JPanel {
         tabla.clearSelection();
     }
 
+    // Valida campos, jerarquía y fecha, luego envía POST (alta) o PUT (edición) a /api/vendedores.
     private void guardarVendedor() {
         String codigo = txtCodigoVendedor.getText().trim();
         String nombre = txtNombre.getText().trim();
@@ -367,6 +387,7 @@ public class VendedoresPanel extends JPanel {
         }.execute();
     }
 
+    // Solicita confirmación y elimina el vendedor seleccionado mediante DELETE /api/vendedores/{id}.
     private void eliminarVendedor() {
         if (idSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un vendedor de la tabla para eliminar.");

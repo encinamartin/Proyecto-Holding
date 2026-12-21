@@ -2,47 +2,32 @@ package com.holding.holding_backend.model;
 
 import jakarta.persistence.*;
 
-/**
- * Entidad que representa a un Asesor profesional del Holding.
- * Presta servicios especializados a distintas empresas en determinadas áreas de mercado.
- */
-@Entity // Marca la subclase como entidad JPA
-@Table(name = "asesores") // Mapea a la tabla hija 'asesores'
-@PrimaryKeyJoinColumn(name = "id_usuario") // PK compartida con la tabla 'usuarios'
+// Mapea el perfil asesor como subclase de Usuario enlazada por id_usuario.
+@Entity
+@Table(name = "asesores")
+@PrimaryKeyJoinColumn(name = "id_usuario")
 public class Asesor extends Usuario {
 
-    // --- BLOQUE 1: ATRIBUTOS PROPIOS DEL ASESOR ---
-    @Column(name = "codigo_asesor", nullable = false, unique = true, length = 30) // Código profesional único
+    // Guarda el código único y la titulación profesional del asesor.
+    @Column(name = "codigo_asesor", nullable = false, unique = true, length = 30)
     private String codigoAsesor;
 
-    @Column(name = "titulacion", nullable = false, length = 100) // Título académico o especialidad del asesor
+    @Column(name = "titulacion", nullable = false, length = 100)
     private String titulacion;
 
-    // --- BLOQUE 2: CONSTRUCTORES ---
-    /**
-     * Constructor vacío requerido por JPA/Hibernate.
-     */
+    // Provee el constructor por defecto requerido por JPA/Hibernate.
     public Asesor() {
     }
 
-    /**
-     * Constructor para instanciar un nuevo Asesor con su titulación y código.
-     *
-     * @param username     Nombre de usuario único.
-     * @param password     Contraseña de acceso.
-     * @param nombre       Nombre completo del asesor.
-     * @param direccion    Domicilio del asesor.
-     * @param codigoAsesor Código único identificador del asesor.
-     * @param titulacion   Título profesional del asesor.
-     */
+    // Inicializa un asesor nuevo fijando el rol ASESOR y cargando sus datos profesionales.
     public Asesor(String username, String password, String nombre, String direccion,
                   String codigoAsesor, String titulacion) {
-        super(username, password, nombre, direccion, "ASESOR"); // Asigna rol ASESOR en la clase padre
+        super(username, password, nombre, direccion, "ASESOR");
         this.codigoAsesor = codigoAsesor;
         this.titulacion = titulacion;
     }
 
-    // --- BLOQUE 3: GETTERS Y SETTERS ---
+    // Expone los getters y setters para acceder o modificar los atributos del asesor.
     public String getCodigoAsesor() {
         return codigoAsesor;
     }

@@ -3,55 +3,42 @@ package com.holding.holding_backend.model;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
-/**
- * Entidad asociativa que resuelve la relación ternaria entre Asesor, Empresa y Área de Mercado,
- * registrando la fecha en que el asesor comenzó a asesorar dicha combinación.
- */
-@Entity // Marca la clase como entidad persistente
+// Mapea la relación ternaria entre asesor, empresa y área de mercado sin duplicados.
+@Entity
 @Table(
-    name = "asignacion_asesor", // Vincula con la tabla 'asignacion_asesor'
-    uniqueConstraints = @UniqueConstraint(columnNames = {"id_asesor", "id_empresa", "id_area"}) // Evita duplicados ternarios
+    name = "asignacion_asesor",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"id_asesor", "id_empresa", "id_area"})
 )
 public class AsignacionAsesor {
 
-    // --- BLOQUE 1: IDENTIFICADOR PRIMARIO ---
+    // Define la clave primaria autoincremental de la asignación.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_asignacion")
     private Long idAsignacion;
 
-    // --- BLOQUE 2: CLAVES FORÁNEAS DE LA RELACIÓN TERNARIA ---
-    @ManyToOne(fetch = FetchType.EAGER) // Asesor asignado
+    // Referencia al asesor, la empresa y el área de mercado involucrados en la asignación.
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_asesor", nullable = false)
     private Asesor asesor;
 
-    @ManyToOne(fetch = FetchType.EAGER) // Empresa asesorada
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_empresa", nullable = false)
     private Empresa empresa;
 
-    @ManyToOne(fetch = FetchType.EAGER) // Área de mercado específica del asesoramiento
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_area", nullable = false)
     private AreaMercado areaMercado;
 
-    // --- BLOQUE 3: ATRIBUTO PROPIO DE LA RELACIÓN ---
-    @Column(name = "fecha_inicio", nullable = false) // Fecha en la que inició la asesoría
+    // Guarda la fecha en que comenzó la asesoría para esa combinación.
+    @Column(name = "fecha_inicio", nullable = false)
     private LocalDate fechaInicio;
 
-    // --- BLOQUE 4: CONSTRUCTORES ---
-    /**
-     * Constructor vacío requerido por JPA/Hibernate.
-     */
+    // Provee el constructor por defecto requerido por JPA/Hibernate.
     public AsignacionAsesor() {
     }
 
-    /**
-     * Constructor para crear una nueva asignación ternaria con fecha de inicio.
-     *
-     * @param asesor      Asesor designado.
-     * @param empresa     Empresa receptora de la asesoría.
-     * @param areaMercado Área de mercado cubierta en esa asesoría.
-     * @param fechaInicio Fecha de comienzo de la actividad.
-     */
+    // Inicializa una asignación completa con sus entidades relacionadas y fecha de inicio.
     public AsignacionAsesor(Asesor asesor, Empresa empresa, AreaMercado areaMercado, LocalDate fechaInicio) {
         this.asesor = asesor;
         this.empresa = empresa;
@@ -59,7 +46,7 @@ public class AsignacionAsesor {
         this.fechaInicio = fechaInicio;
     }
 
-    // --- BLOQUE 5: GETTERS Y SETTERS ---
+    // Expone los getters y setters para acceder o modificar los campos de la asignación.
     public Long getIdAsignacion() {
         return idAsignacion;
     }

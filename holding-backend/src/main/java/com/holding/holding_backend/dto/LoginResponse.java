@@ -1,22 +1,20 @@
 package com.holding.holding_backend.dto;
 
-/**
- * DTO de salida enviado al cliente Swing tras una autenticación exitosa.
- * Omite la contraseña por seguridad e informa el rol para habilitar las vistas correspondientes.
- */
+// Define la respuesta de sesión enviada tras un login válido sin exponer la contraseña.
 public class LoginResponse {
 
-    // --- BLOQUE 1: DATOS DE SESIÓN DEL USUARIO AUTENTICADO ---
-    private Long idUsuario;   // ID único del usuario en la base de datos
-    private String username;  // Nombre de inicio de sesión
-    private String nombre;    // Nombre completo para mostrar en la barra de bienvenida
-    private String direccion; // Domicilio registrado
-    private String rol;       // Rol del sistema: ADMIN, VENDEDOR o ASESOR
+    // Agrupa los datos de identidad, domicilio y rol del usuario autenticado.
+    private Long idUsuario;
+    private String username;
+    private String nombre;
+    private String direccion;
+    private String rol;
 
-    // --- BLOQUE 2: CONSTRUCTORES ---
+    // Provee el constructor por defecto requerido por Jackson para serializar o instanciar.
     public LoginResponse() {
     }
 
+    // Construye la respuesta completa de sesión desde la capa de autenticación.
     public LoginResponse(Long idUsuario, String username, String nombre, String direccion, String rol) {
         this.idUsuario = idUsuario;
         this.username = username;
@@ -25,7 +23,7 @@ public class LoginResponse {
         this.rol = rol;
     }
 
-    // --- BLOQUE 3: GETTERS Y SETTERS ---
+    // Expone los getters y setters para leer o asignar los datos de sesión.
     public Long getIdUsuario() {
         return idUsuario;
     }

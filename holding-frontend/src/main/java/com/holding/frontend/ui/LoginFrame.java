@@ -2,23 +2,33 @@ package com.holding.frontend.ui;
 
 import com.holding.frontend.client.ApiClient;
 import com.holding.frontend.model.SesionUsuario;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.Map;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
+import javax.swing.border.EmptyBorder;
 
-/**
- * Ventana de inicio de sesión distribuido para el sistema Holding Empresarial.
- */
+// Ventana de login distribuido que autentica contra la API y despacha según el rol.
 public class LoginFrame extends JFrame {
 
+    // Mantiene los controles de conexión, credenciales, acción y feedback de estado.
     private final JTextField txtServerUrl;
     private final JTextField txtUsername;
     private final JPasswordField txtPassword;
     private final JButton btnIngresar;
     private final JLabel lblEstado;
 
+    // Construye el formulario de acceso, estiliza el botón principal y asocia Enter al envío.
     public LoginFrame() {
         setTitle("Holding Empresarial - Acceso al Sistema");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -29,13 +39,11 @@ public class LoginFrame extends JFrame {
         JPanel mainPanel = new JPanel(new BorderLayout(10, 15));
         mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
 
-        // Encabezado
         JLabel lblTitulo = new JLabel("HOLDING EMPRESARIAL", SwingConstants.CENTER);
         lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
         lblTitulo.setForeground(new Color(25, 55, 109));
         mainPanel.add(lblTitulo, BorderLayout.NORTH);
 
-        // Formulario central
         JPanel formPanel = new JPanel(new GridLayout(6, 1, 5, 5));
 
         formPanel.add(new JLabel("Servidor API (PC 2):"));
@@ -52,11 +60,10 @@ public class LoginFrame extends JFrame {
 
         mainPanel.add(formPanel, BorderLayout.CENTER);
 
-        // Pie con botón y estado
         JPanel southPanel = new JPanel(new BorderLayout(5, 8));
         btnIngresar = new JButton("Iniciar Sesión");
-        btnIngresar.setOpaque(true); 
-        btnIngresar.setContentAreaFilled(true); 
+        btnIngresar.setOpaque(true);
+        btnIngresar.setContentAreaFilled(true);
         btnIngresar.setBorderPainted(false);
         btnIngresar.setFont(new Font("SansSerif", Font.BOLD, 13));
         btnIngresar.setBackground(new Color(25, 55, 109));
@@ -72,11 +79,11 @@ public class LoginFrame extends JFrame {
 
         setContentPane(mainPanel);
 
-        // Eventos
         btnIngresar.addActionListener(e -> autenticar());
         getRootPane().setDefaultButton(btnIngresar);
     }
 
+    // Valida entradas, actualiza la base URL y ejecuta POST /api/auth/login en segundo plano.
     private void autenticar() {
         String url = txtServerUrl.getText().trim();
         String user = txtUsername.getText().trim();
@@ -92,7 +99,6 @@ public class LoginFrame extends JFrame {
         lblEstado.setForeground(new Color(40, 90, 140));
         lblEstado.setText("Conectando con el servidor...");
 
-        // Ejecutar petición HTTP en segundo plano para no congelar la interfaz Swing
         SwingWorker<SesionUsuario, Void> worker = new SwingWorker<>() {
             @Override
             protected SesionUsuario doInBackground() throws Exception {
@@ -120,10 +126,11 @@ public class LoginFrame extends JFrame {
         worker.execute();
     }
 
+    // Cierra el login y abre el dashboard correspondiente al rol de la sesión autenticado.
     private void abrirDashboardPorRol(SesionUsuario sesion) {
         dispose();
         switch (sesion.getRol()) {
-            case "ADMIN","ADMINISTRADOR" -> new AdminDashboardFrame(sesion).setVisible(true);
+            case "ADMIN", "ADMINISTRADOR" -> new AdminDashboardFrame(sesion).setVisible(true);
             case "VENDEDOR" -> new VendedorDashboardFrame(sesion).setVisible(true);
             case "ASESOR" -> new AsesorDashboardFrame(sesion).setVisible(true);
             default -> {

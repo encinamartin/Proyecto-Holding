@@ -6,18 +6,23 @@ import com.holding.frontend.ui.panels.AsesoresPanel;
 import com.holding.frontend.ui.panels.EmpresasPanel;
 import com.holding.frontend.ui.panels.PaisesPanel;
 import com.holding.frontend.ui.panels.VendedoresPanel;
-
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
 
-/**
- * Panel principal del Administrador del Holding.
- */
+// Ventana principal del administrador con pestañas CRUD y recarga automática al cambiar de vista.
 public class AdminDashboardFrame extends JFrame {
 
+    // Almacena la sesión activa del administrador autenticado.
     private final SesionUsuario sesion;
 
+    // Configura la ventana, la cabecera, las pestañas del holding y la sincronización al navegar.
     public AdminDashboardFrame(SesionUsuario sesion) {
         this.sesion = sesion;
         setTitle("Holding Empresarial - Panel Administrador");
@@ -54,6 +59,7 @@ public class AdminDashboardFrame extends JFrame {
         add(tabs, BorderLayout.CENTER);
     }
 
+    // Construye la barra superior con la identidad del usuario y el botón de cierre de sesión.
     private JPanel crearBarraSuperior() {
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(new Color(25, 55, 109));

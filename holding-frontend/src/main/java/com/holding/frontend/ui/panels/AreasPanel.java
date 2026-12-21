@@ -4,31 +4,39 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.holding.frontend.client.ApiClient;
-
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import javax.swing.SwingWorker;
 
-/**
- * Panel CRUD para la gestión de Áreas de Mercado (/api/areas).
- */
+// Panel CRUD en Swing para consultar, crear, editar y eliminar áreas de mercado.
 public class AreasPanel extends JPanel {
 
+    // Mantiene el modelo tabular, la grilla, los campos del formulario y el ID en edición.
     private final DefaultTableModel tableModel;
     private final JTable tabla;
     private final JTextField txtNombre;
     private final JTextField txtDescripcion;
     private Long idSeleccionado = null;
 
+    // Construye el layout, los controles, los listeners de eventos y dispara la carga inicial.
     public AreasPanel() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(12, 12, 12, 12));
 
-        // Formulario superior
         JPanel formPanel = new JPanel(new GridLayout(1, 4, 10, 8));
         formPanel.setBorder(new TitledBorder("Datos del Área de Mercado"));
 
@@ -40,7 +48,6 @@ public class AreasPanel extends JPanel {
         txtDescripcion = new JTextField();
         formPanel.add(txtDescripcion);
 
-        // Barra de botones
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         JButton btnGuardar = new JButton("Guardar / Actualizar");
         JButton btnEliminar = new JButton("Eliminar Seleccionada");
@@ -57,7 +64,6 @@ public class AreasPanel extends JPanel {
         topContainer.add(btnPanel, BorderLayout.SOUTH);
         add(topContainer, BorderLayout.NORTH);
 
-        // Tabla central
         tableModel = new DefaultTableModel(new String[]{"ID", "Nombre", "Descripción"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -68,7 +74,6 @@ public class AreasPanel extends JPanel {
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        // Eventos
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tabla.getSelectedRow() != -1) {
                 int row = tabla.getSelectedRow();
@@ -86,6 +91,7 @@ public class AreasPanel extends JPanel {
         cargarDatos();
     }
 
+    // Restablece los campos del formulario y quita la selección activa de la tabla.
     private void limpiarFormulario() {
         idSeleccionado = null;
         txtNombre.setText("");
@@ -93,6 +99,7 @@ public class AreasPanel extends JPanel {
         tabla.clearSelection();
     }
 
+    // Carga de forma asíncrona el listado de áreas desde /api/areas y refresca la tabla.
     public void cargarDatos() {
         new SwingWorker<JsonArray, Void>() {
             @Override
@@ -123,6 +130,7 @@ public class AreasPanel extends JPanel {
         }.execute();
     }
 
+    // Valida el nombre y envía POST (alta) o PUT (edición) a /api/areas en segundo plano.
     private void guardarArea() {
         String nombre = txtNombre.getText().trim();
         String descripcion = txtDescripcion.getText().trim();
@@ -163,6 +171,7 @@ public class AreasPanel extends JPanel {
         }.execute();
     }
 
+    // Solicita confirmación y elimina el área seleccionada mediante DELETE /api/areas/{id}.
     private void eliminarArea() {
         if (idSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un área de la tabla para eliminar.");

@@ -3,18 +3,15 @@ package com.holding.frontend.client;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-/**
- * Cliente HTTP centralizado para comunicarse con la API REST de Spring Boot en formato JSON.
- */
+// Centraliza las llamadas HTTP JSON hacia la API REST desde el cliente Swing.
 public class ApiClient {
 
-    // Cambiar "localhost" por la IP de la PC 2 al desplegar en red distribuida
+    // Mantiene la URL base configurable, el cliente HTTP compartido y el serializador Gson.
     private static String baseUrl = "http://localhost:8080/api";
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
     private static final Gson GSON = new Gson();
@@ -31,9 +28,7 @@ public class ApiClient {
         return GSON;
     }
 
-    /**
-     * Ejecuta una petición GET y devuelve el cuerpo JSON como String.
-     */
+    // Ejecuta peticiones GET, POST, PUT y DELETE construyendo cabeceras y cuerpos JSON.
     public static String get(String endpoint) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + endpoint))
@@ -44,9 +39,6 @@ public class ApiClient {
         return enviar(request);
     }
 
-    /**
-     * Ejecuta una petición POST enviando un objeto serializado a JSON.
-     */
     public static String post(String endpoint, Object payload) throws Exception {
         String jsonBody = GSON.toJson(payload);
         HttpRequest request = HttpRequest.newBuilder()
@@ -59,9 +51,6 @@ public class ApiClient {
         return enviar(request);
     }
 
-    /**
-     * Ejecuta una petición PUT enviando un objeto serializado a JSON.
-     */
     public static String put(String endpoint, Object payload) throws Exception {
         String jsonBody = GSON.toJson(payload);
         HttpRequest request = HttpRequest.newBuilder()
@@ -74,9 +63,6 @@ public class ApiClient {
         return enviar(request);
     }
 
-    /**
-     * Ejecuta una petición DELETE sobre el recurso indicado.
-     */
     public static void delete(String endpoint) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + endpoint))
@@ -86,9 +72,7 @@ public class ApiClient {
         enviar(request);
     }
 
-    /**
-     * Procesa la respuesta HTTP y lanza una excepción con el mensaje de negocio si el código >= 400.
-     */
+    // Envía la solicitud y traduce respuestas >= 400 al mensaje de error del backend si existe.
     private static String enviar(HttpRequest request) throws Exception {
         HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 

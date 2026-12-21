@@ -1,14 +1,13 @@
 package com.holding.frontend;
 
 import com.holding.frontend.ui.LoginFrame;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
-import javax.swing.*;
-
-/**
- * Punto de entrada de la aplicación de escritorio Java Swing (Cliente PC 3).
- */
+// Punto de entrada de la aplicación de escritorio Java Swing para el cliente distribuido.
 public class MainSwingApp {
 
+    // Configura el aspecto visual del sistema y lanza la ventana de login en el EDT.
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());

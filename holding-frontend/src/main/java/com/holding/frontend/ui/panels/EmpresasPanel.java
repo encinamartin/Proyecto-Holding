@@ -4,28 +4,43 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.holding.frontend.client.ApiClient;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
 
-/**
- * Panel CRUD para la gestión de Empresas del Holding (/api/empresas).
- */
+// Panel CRUD en Swing para gestionar empresas, su sede y sus relaciones geográficas/sectoriales.
 public class EmpresasPanel extends JPanel {
 
+    // Define los formatos de fecha y el ítem tipado comparable para combos y listas múltiples.
     private static final DateTimeFormatter FMT_UI = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     private static final DateTimeFormatter FMT_API = DateTimeFormatter.ISO_LOCAL_DATE;
 
-    // Clase auxiliar interna para mostrar nombres en ComboBox y JList conservando el ID
     private static class ItemCatalogo {
         final Long id;
         final String nombre;
@@ -53,6 +68,7 @@ public class EmpresasPanel extends JPanel {
         }
     }
 
+    // Mantiene la tabla, el formulario básico, los catálogos N:M y la caché de empresas.
     private final DefaultTableModel tableModel;
     private final JTable tabla;
 
@@ -72,11 +88,11 @@ public class EmpresasPanel extends JPanel {
     private Long idSeleccionado = null;
     private final List<JsonObject> cacheEmpresas = new ArrayList<>();
 
+    // Construye el panel de formulario/listas/botones, la tabla y dispara la carga inicial.
     public EmpresasPanel() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(12, 12, 12, 12));
 
-        // Panel superior: Datos básicos + Relaciones múltiples
         JPanel topContainer = new JPanel(new BorderLayout(8, 8));
 
         JPanel formBasico = new JPanel(new GridLayout(3, 4, 10, 8));
@@ -106,7 +122,6 @@ public class EmpresasPanel extends JPanel {
         cmbPaisSede = new JComboBox<>();
         formBasico.add(cmbPaisSede);
 
-        // Panel de listas múltiples (Países donde opera y Áreas que abarca)
         JPanel listasPanel = new JPanel(new GridLayout(1, 2, 10, 5));
 
         modelPaisesOperacion = new DefaultListModel<>();
@@ -126,7 +141,6 @@ public class EmpresasPanel extends JPanel {
         listasPanel.add(scrollPaises);
         listasPanel.add(scrollAreas);
 
-        // Barra de botones
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         JButton btnGuardar = new JButton("Guardar / Actualizar");
         JButton btnEliminar = new JButton("Eliminar Seleccionada");
@@ -144,7 +158,6 @@ public class EmpresasPanel extends JPanel {
 
         add(topContainer, BorderLayout.NORTH);
 
-        // Tabla central
         tableModel = new DefaultTableModel(
                 new String[]{"ID", "Nombre", "Ingreso", "Facturación", "Vendedores", "Sede", "Países Operación", "Áreas"}, 0) {
             @Override
@@ -156,7 +169,6 @@ public class EmpresasPanel extends JPanel {
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        // Eventos
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tabla.getSelectedRow() != -1) {
                 cargarFilaEnFormulario(tabla.getSelectedRow());
@@ -171,6 +183,7 @@ public class EmpresasPanel extends JPanel {
         cargarCatalogosYDatos();
     }
 
+    // Convierte fechas entre el formato visual (DD-MM-AAAA) y el formato ISO de la API.
     private String apiFechaAUI(String fechaApi) {
         if (fechaApi == null || fechaApi.isBlank()) return "";
         try {
@@ -184,6 +197,7 @@ public class EmpresasPanel extends JPanel {
         return LocalDate.parse(fechaUi.trim(), FMT_UI).format(FMT_API);
     }
 
+    // Carga en segundo plano países, áreas y empresas para refrescar combos, listas y tabla.
     public void cargarCatalogosYDatos() {
         new SwingWorker<Void, Void>() {
             private JsonArray paisesJson;
@@ -202,7 +216,6 @@ public class EmpresasPanel extends JPanel {
             protected void done() {
                 try {
                     get();
-                    // Poblar catálogos de países
                     cmbPaisSede.removeAllItems();
                     modelPaisesOperacion.clear();
                     for (JsonElement el : paisesJson) {
@@ -215,7 +228,6 @@ public class EmpresasPanel extends JPanel {
                         modelPaisesOperacion.addElement(item);
                     }
 
-                    // Poblar catálogo de áreas
                     modelAreasMercado.clear();
                     for (JsonElement el : areasJson) {
                         JsonObject a = el.getAsJsonObject();
@@ -225,7 +237,6 @@ public class EmpresasPanel extends JPanel {
                         ));
                     }
 
-                    // Poblar tabla de empresas
                     cacheEmpresas.clear();
                     tableModel.setRowCount(0);
                     for (JsonElement el : empresasJson) {
@@ -267,6 +278,7 @@ public class EmpresasPanel extends JPanel {
         }.execute();
     }
 
+    // Extrae y concatena los nombres de un arreglo JSON anidado para mostrarlos en la tabla.
     private String extraerNombresLista(JsonObject obj, String campo) {
         if (!obj.has(campo) || !obj.get(campo).isJsonArray()) return "";
         List<String> nombres = new ArrayList<>();
@@ -278,6 +290,7 @@ public class EmpresasPanel extends JPanel {
         return String.join(", ", nombres);
     }
 
+    // Sincroniza el formulario, el combo de sede y las listas múltiples con la fila elegida.
     private void cargarFilaEnFormulario(int row) {
         if (row < 0 || row >= cacheEmpresas.size()) return;
         JsonObject emp = cacheEmpresas.get(row);
@@ -293,7 +306,6 @@ public class EmpresasPanel extends JPanel {
         txtCiudadSede.setText(emp.has("ciudadSede") && !emp.get("ciudadSede").isJsonNull()
                 ? emp.get("ciudadSede").getAsString() : "");
 
-        // Seleccionar País Sede en ComboBox
         if (emp.has("paisSede") && emp.get("paisSede").isJsonObject()) {
             long idPaisSede = emp.getAsJsonObject("paisSede").get("idPais").getAsLong();
             for (int i = 0; i < cmbPaisSede.getItemCount(); i++) {
@@ -304,13 +316,11 @@ public class EmpresasPanel extends JPanel {
             }
         }
 
-        // Seleccionar Países de Operación en JList
         seleccionarItemsEnLista(emp, "paisesOperacion", "idPais", modelPaisesOperacion, listPaisesOperacion);
-
-        // Seleccionar Áreas de Mercado en JList
         seleccionarItemsEnLista(emp, "areasMercado", "idArea", modelAreasMercado, listAreasMercado);
     }
 
+    // Marca en un JList los índices cuyos IDs coinciden con los devueltos por el backend.
     private void seleccionarItemsEnLista(JsonObject emp, String campoArray, String campoId,
                                          DefaultListModel<ItemCatalogo> model, JList<ItemCatalogo> list) {
         list.clearSelection();
@@ -333,6 +343,7 @@ public class EmpresasPanel extends JPanel {
         list.setSelectedIndices(idxArray);
     }
 
+    // Restablece los campos del formulario, selecciones múltiples y fila activa.
     private void limpiarFormulario() {
         idSeleccionado = null;
         txtNombre.setText("");
@@ -346,6 +357,7 @@ public class EmpresasPanel extends JPanel {
         tabla.clearSelection();
     }
 
+    // Valida entradas, arma el payload con relaciones y envía POST (alta) o PUT (edición).
     private void guardarEmpresa() {
         String nombre = txtNombre.getText().trim();
         String fechaUi = txtFechaEntrada.getText().trim();
@@ -424,6 +436,7 @@ public class EmpresasPanel extends JPanel {
         }.execute();
     }
 
+    // Solicita confirmación y elimina la empresa seleccionada mediante DELETE /api/empresas/{id}.
     private void eliminarEmpresa() {
         if (idSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Seleccione una empresa de la tabla para eliminar.");
