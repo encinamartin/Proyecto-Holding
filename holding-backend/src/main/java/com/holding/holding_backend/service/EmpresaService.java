@@ -60,17 +60,19 @@ public class EmpresaService {
      * Da de alta una nueva empresa validando unicidad de nombre, existencia del país sede
      * y asignando al menos un país de operación y un área de mercado.
      *
-     * @param request DTO con los datos y listas de IDs seleccionados en Swing.
+     * @param request DTO con los datos y listas de IDs seleccionados.
      * @return Empresa persistida en MySQL.
      */
     @Transactional
     public Empresa crear(EmpresaRequest request) {
-        if (empresaRepository.existsByNombre(request.getNombre().trim())) {
-            throw new RuntimeException("Ya existe una empresa registrada con el nombre: " + request.getNombre());
+        String nombreNormalizado = normalizarTextoObligatorio(request.getNombre(), "El nombre de la empresa es obligatorio.");
+
+        if (empresaRepository.existsByNombre(nombreNormalizado)) {
+            throw new IllegalArgumentException("Ya existe una empresa registrada con el nombre: " + nombreNormalizado);
         }
 
         Empresa empresa = new Empresa();
-        mapearDatosYRelaciones(empresa, request);
+        mapearDatosYRelaciones(empresa, request, nombreNormalizado);
         return empresaRepository.save(empresa);
     }
 
@@ -84,55 +86,71 @@ public class EmpresaService {
     @Transactional
     public Empresa actualizar(Long idEmpresa, EmpresaRequest request) {
         Empresa existente = buscarPorId(idEmpresa);
+        String nombreNormalizado = normalizarTextoObligatorio(request.getNombre(), "El nombre de la empresa es obligatorio.");
 
-        if (!existente.getNombre().equalsIgnoreCase(request.getNombre().trim()) &&
-            empresaRepository.existsByNombre(request.getNombre().trim())) {
-            throw new RuntimeException("Ya existe otra empresa con el nombre: " + request.getNombre());
+        if (!existente.getNombre().equalsIgnoreCase(nombreNormalizado) &&
+            empresaRepository.existsByNombre(nombreNormalizado)) {
+            throw new IllegalArgumentException("Ya existe otra empresa con el nombre: " + nombreNormalizado);
         }
 
-        mapearDatosYRelaciones(existente, request);
+        mapearDatosYRelaciones(existente, request, nombreNormalizado);
         return empresaRepository.save(existente);
     }
 
     /**
      * Método auxiliar privado que valida y carga las relaciones N:1 y N:M de una Empresa.
      */
-    private void mapearDatosYRelaciones(Empresa empresa, EmpresaRequest request) {
-        // 1. Validar que se haya seleccionado una sede, al menos un país de operación y un área
+    private void mapearDatosYRelaciones(Empresa empresa, EmpresaRequest request, String nombreNormalizado) {
+        // 1. Validar campos obligatorios y relaciones mínimas
         if (request.getIdPaisSede() == null) {
-            throw new RuntimeException("Toda empresa debe tener asignado un país sede.");
+            throw new IllegalArgumentException("Toda empresa debe tener asignado un país sede.");
         }
+        String ciudadSedeNormalizada = normalizarTextoObligatorio(
+                request.getCiudadSede(),
+                "Debe indicar la ciudad donde se localiza la sede."
+        );
         if (request.getIdsPaisesOperacion() == null || request.getIdsPaisesOperacion().isEmpty()) {
-            throw new RuntimeException("Debe seleccionar al menos un país de operación.");
+            throw new IllegalArgumentException("Debe seleccionar al menos un país de operación.");
         }
         if (request.getIdsAreasMercado() == null || request.getIdsAreasMercado().isEmpty()) {
-            throw new RuntimeException("Debe seleccionar al menos un área de mercado.");
+            throw new IllegalArgumentException("Debe seleccionar al menos un área de mercado.");
         }
 
         // 2. Buscar el país sede en la base de datos
         Pais paisSede = paisRepository.findById(request.getIdPaisSede())
-                .orElseThrow(() -> new RuntimeException("El país sede seleccionado no existe."));
+                .orElseThrow(() -> new IllegalArgumentException("El país sede seleccionado no existe."));
 
         // 3. Resolver el conjunto de países de operación (tabla intermedia empresa_pais_operacion)
-        Set<Pais> paisesOperacion = new HashSet<>(paisRepository.findAllById(request.getIdsPaisesOperacion()));
-        if (paisesOperacion.isEmpty()) {
-            throw new RuntimeException("Los países de operación indicados no son válidos.");
+        Set<Long> idsPaisesUnicos = new HashSet<>(request.getIdsPaisesOperacion());
+        List<Pais> paisesEncontrados = paisRepository.findAllById(idsPaisesUnicos);
+        if (paisesEncontrados.size() != idsPaisesUnicos.size()) {
+            throw new IllegalArgumentException("Uno o más países de operación indicados no existen.");
         }
+        Set<Pais> paisesOperacion = new HashSet<>(paisesEncontrados);
 
         // 4. Resolver el conjunto de áreas de mercado (tabla intermedia empresa_area)
-        Set<AreaMercado> areas = new HashSet<>(areaMercadoRepository.findAllById(request.getIdsAreasMercado()));
-        if (areas.isEmpty()) {
-            throw new RuntimeException("Las áreas de mercado indicadas no son válidas.");
+        Set<Long> idsAreasUnicas = new HashSet<>(request.getIdsAreasMercado());
+        List<AreaMercado> areasEncontradas = areaMercadoRepository.findAllById(idsAreasUnicas);
+        if (areasEncontradas.size() != idsAreasUnicas.size()) {
+            throw new IllegalArgumentException("Una o más áreas de mercado indicadas no existen.");
         }
+        Set<AreaMercado> areas = new HashSet<>(areasEncontradas);
 
         // 5. Asignar atributos y colecciones a la entidad Empresa
-        empresa.setNombre(request.getNombre().trim());
+        empresa.setNombre(nombreNormalizado);
         empresa.setFechaEntradaHolding(request.getFechaEntradaHolding());
         empresa.setFacturacionAnual(request.getFacturacionAnual());
-        empresa.setCiudadSede(request.getCiudadSede().trim());
+        empresa.setCiudadSede(ciudadSedeNormalizada);
         empresa.setPaisSede(paisSede);
         empresa.setPaisesOperacion(paisesOperacion);
         empresa.setAreasMercado(areas);
+    }
+
+    private String normalizarTextoObligatorio(String valor, String mensajeError) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensajeError);
+        }
+        return valor.trim();
     }
 
     // --- BLOQUE 4: BAJA DE EMPRESA ---

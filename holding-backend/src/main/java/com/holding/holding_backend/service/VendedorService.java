@@ -66,16 +66,16 @@ public class VendedorService {
     @Transactional
     public Vendedor crear(VendedorRequest request) {
         if (usuarioRepository.existsByUsername(request.getUsername().trim())) {
-            throw new RuntimeException("El nombre de usuario ya está en uso: " + request.getUsername());
+            throw new IllegalArgumentException("El nombre de usuario ya está en uso: " + request.getUsername());
         }
         if (vendedorRepository.existsByCodigoVendedor(request.getCodigoVendedor().trim())) {
-            throw new RuntimeException("El código de vendedor ya existe: " + request.getCodigoVendedor());
+            throw new IllegalArgumentException("El código de vendedor ya existe: " + request.getCodigoVendedor());
         }
 
         Empresa empresa = empresaRepository.findById(request.getIdEmpresa())
-                .orElseThrow(() -> new RuntimeException("Debe seleccionar una empresa válida para el vendedor."));
+                .orElseThrow(() -> new IllegalArgumentException("Debe seleccionar una empresa válida para el vendedor."));
 
-        Vendedor reclutador = resolverReclutador(null, request);
+        Vendedor reclutador = resolverReclutador(null, empresa, request);
 
         Vendedor vendedor = new Vendedor(
                 request.getUsername().trim(),
@@ -100,17 +100,28 @@ public class VendedorService {
 
         if (!existente.getUsername().equalsIgnoreCase(request.getUsername().trim()) &&
             usuarioRepository.existsByUsername(request.getUsername().trim())) {
-            throw new RuntimeException("El nombre de usuario ya está ocupado: " + request.getUsername());
+            throw new IllegalArgumentException("El nombre de usuario ya está ocupado: " + request.getUsername());
         }
         if (!existente.getCodigoVendedor().equalsIgnoreCase(request.getCodigoVendedor().trim()) &&
             vendedorRepository.existsByCodigoVendedor(request.getCodigoVendedor().trim())) {
-            throw new RuntimeException("El código de vendedor ya está en uso: " + request.getCodigoVendedor());
+            throw new IllegalArgumentException("El código de vendedor ya está en uso: " + request.getCodigoVendedor());
         }
 
         Empresa empresa = empresaRepository.findById(request.getIdEmpresa())
-                .orElseThrow(() -> new RuntimeException("La empresa seleccionada no existe."));
+                .orElseThrow(() -> new IllegalArgumentException("La empresa seleccionada no existe."));
 
-        Vendedor reclutador = resolverReclutador(idVendedor, request);
+        // Evita dejar subordinados en otra empresa si se cambia la empresa del reclutador
+        Long idEmpresaActual = existente.getEmpresa() != null ? existente.getEmpresa().getIdEmpresa() : null;
+        if (idEmpresaActual != null && !idEmpresaActual.equals(empresa.getIdEmpresa())) {
+            List<Vendedor> subordinados = vendedorRepository.findByReclutador_IdUsuario(idVendedor);
+            if (!subordinados.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "No se puede cambiar de empresa al vendedor porque tiene vendedores captados a su cargo."
+                );
+            }
+        }
+
+        Vendedor reclutador = resolverReclutador(idVendedor, empresa, request);
 
         existente.setUsername(request.getUsername().trim());
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
@@ -127,26 +138,36 @@ public class VendedorService {
     }
 
     /**
-     * Valida y resuelve el reclutador superior evitando autorreferencias y ciclos en la pirámide.
+     * Valida y resuelve el reclutador superior evitando autorreferencias,
+     * asignaciones entre empresas distintas y ciclos en la pirámide.
      */
-    private Vendedor resolverReclutador(Long idVendedorActual, VendedorRequest request) {
+    private Vendedor resolverReclutador(Long idVendedorActual, Empresa empresa, VendedorRequest request) {
         if (request.getIdReclutador() == null) {
             return null; // Vendedor en el nivel superior de la pirámide (sin reclutador)
         }
         if (idVendedorActual != null && idVendedorActual.equals(request.getIdReclutador())) {
-            throw new RuntimeException("Un vendedor no puede ser su propio reclutador.");
+            throw new IllegalArgumentException("Un vendedor no puede ser su propio reclutador.");
         }
         if (request.getFechaCaptacion() == null) {
-            throw new RuntimeException("Debe indicar la fecha de captación cuando asigna un reclutador.");
+            throw new IllegalArgumentException("Debe indicar la fecha de captación cuando asigna un reclutador.");
         }
 
         Vendedor reclutador = buscarPorId(request.getIdReclutador());
+
+        // Regla de negocio: el reclutador debe pertenecer a la misma empresa que el vendedor
+        Empresa empresaReclutador = reclutador.getEmpresa();
+        if (empresaReclutador == null || empresa.getIdEmpresa() == null
+                || !empresaReclutador.getIdEmpresa().equals(empresa.getIdEmpresa())) {
+            throw new IllegalArgumentException(
+                    "El vendedor captador debe pertenecer a la misma empresa que el vendedor."
+            );
+        }
 
         // Verificar que no se forme un ciclo ascendente en la pirámide
         Vendedor ancestro = reclutador.getReclutador();
         while (ancestro != null) {
             if (idVendedorActual != null && idVendedorActual.equals(ancestro.getIdUsuario())) {
-                throw new RuntimeException("Jerarquía inválida: se detectó un ciclo piramidal de captación.");
+                throw new IllegalArgumentException("Jerarquía inválida: se detectó un ciclo piramidal de captación.");
             }
             ancestro = ancestro.getReclutador();
         }

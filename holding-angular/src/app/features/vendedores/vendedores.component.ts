@@ -2,6 +2,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin, finalize } from 'rxjs';
 // Importa los modelos de empresa y vendedor.
 import { Empresa } from '../../core/models/empresa.model';
@@ -191,12 +192,6 @@ export class VendedoresComponent implements OnInit {
   readonly mensajeError = signal('');
   readonly mensajeExito = signal('');
 
-  // Filtra los vendedores disponibles como captador excluyendo al vendedor actualmente seleccionado.
-  readonly candidatosReclutador = computed(() => {
-    const seleccionado = this.idSeleccionado();
-    return this.vendedores().filter((v) => v.idUsuario !== seleccionado);
-  });
-
   // Define los campos del formulario de vendedor y sus validaciones iniciales.
   readonly form = this.fb.group({
     codigoVendedor: ['', [Validators.required]],
@@ -209,8 +204,38 @@ export class VendedoresComponent implements OnInit {
     fechaCaptacion: [this.fechaHoyIso() as string | null]
   });
 
-  // Al iniciar la pantalla, carga los vendedores y las empresas disponibles.
+  // Observa cambios en la empresa seleccionada para filtrar el combo de captadores en tiempo real.
+  private readonly empresaSeleccionada = toSignal(this.form.controls.idEmpresa.valueChanges, {
+    initialValue: this.form.controls.idEmpresa.value
+  });
+
+  // Filtra captadores por la misma empresa asignada y excluye al vendedor actualmente seleccionado.
+  readonly candidatosReclutador = computed(() => {
+    const idEmpresa = this.empresaSeleccionada();
+    if (idEmpresa === null) {
+      return [];
+    }
+    const seleccionado = this.idSeleccionado();
+    return this.vendedores().filter(
+      (v) => v.idUsuario !== seleccionado && v.empresa?.idEmpresa === idEmpresa
+    );
+  });
+
+  // Al iniciar la pantalla, carga los vendedores y las empresas disponibles y sincroniza captador/empresa.
   ngOnInit(): void {
+    this.form.controls.idEmpresa.valueChanges.subscribe((idEmpresa) => {
+      const idReclutadorActual = this.form.controls.idReclutador.value;
+      if (idReclutadorActual === null) {
+        return;
+      }
+      const reclutadorValido = this.vendedores().some(
+        (v) => v.idUsuario === idReclutadorActual && v.empresa?.idEmpresa === idEmpresa
+      );
+      if (!reclutadorValido) {
+        this.form.controls.idReclutador.setValue(null, { emitEvent: false });
+      }
+    });
+
     this.refrescarTodo();
   }
 
@@ -241,16 +266,19 @@ export class VendedoresComponent implements OnInit {
     this.mensajeError.set('');
     this.mensajeExito.set('');
 
-    this.form.setValue({
-      codigoVendedor: vendedor.codigoVendedor,
-      nombre: vendedor.nombre,
-      direccion: vendedor.direccion,
-      username: vendedor.username,
-      password: '',
-      idEmpresa: vendedor.empresa?.idEmpresa ?? null,
-      idReclutador: vendedor.reclutador?.idUsuario ?? null,
-      fechaCaptacion: vendedor.fechaCaptacion ?? this.fechaHoyIso()
-    });
+    this.form.setValue(
+      {
+        codigoVendedor: vendedor.codigoVendedor,
+        nombre: vendedor.nombre,
+        direccion: vendedor.direccion,
+        username: vendedor.username,
+        password: '',
+        idEmpresa: vendedor.empresa?.idEmpresa ?? null,
+        idReclutador: vendedor.reclutador?.idUsuario ?? null,
+        fechaCaptacion: vendedor.fechaCaptacion ?? this.fechaHoyIso()
+      },
+      { emitEvent: false }
+    );
   }
 
   // Valida los datos del vendedor y crea uno nuevo o actualiza el seleccionado.
@@ -271,6 +299,17 @@ export class VendedoresComponent implements OnInit {
           : 'Completá los campos obligatorios y seleccioná una empresa asignada.'
       );
       return;
+    }
+
+    // Refuerzo en UI: el captador debe pertenecer a la misma empresa que el vendedor.
+    if (raw.idReclutador !== null) {
+      const reclutador = this.vendedores().find((v) => v.idUsuario === raw.idReclutador);
+      if (reclutador && reclutador.empresa?.idEmpresa !== raw.idEmpresa) {
+        this.mensajeError.set(
+          'El vendedor captador debe pertenecer a la misma empresa que el vendedor.'
+        );
+        return;
+      }
     }
 
     // Arma el objeto limpio para enviar al backend, incluyendo password solo si se ingresó.

@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controlador REST para la gestión CRUD de las Empresas pertenecientes al Holding.
@@ -71,5 +72,11 @@ public class EmpresaController {
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         empresaService.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // --- BLOQUE 4: MANEJO DE REGLAS DE NEGOCIO ---
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> manejarReglaNegocio(IllegalArgumentException ex) {
+        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
     }
 }
