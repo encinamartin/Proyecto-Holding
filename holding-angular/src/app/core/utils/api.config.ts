@@ -1,6 +1,6 @@
 export const NODES_CONFIG = {
   // PC donde corre el Backend (API REST / Spring Boot)
-  backendIp: '192.168.1.209',
+  backendIp: '192.168.0.3',
   backendPort: 8080,
 
   // PC donde corre el Frontend Angular (ej. PC1)
