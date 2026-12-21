@@ -3,15 +3,16 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Pais } from '../models/pais.model';
+import { API_CONFIG } from '../utils/api.config';
 
 // Hace que este servicio esté disponible en toda la aplicación para quien lo necesite.
 @Injectable({
   providedIn: 'root'
 })
 export class PaisService {
-  // Prepara el cliente para hablar con el servidor y guarda la dirección donde viven los países.
+  // Prepara el cliente para hablar con el servidor y arma la ruta de países desde la configuración central.
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/paises';
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/paises`;
 
   // Pide al servidor la lista completa de países registrados.
   listarTodos(): Observable<Pais[]> {
